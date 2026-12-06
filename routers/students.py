@@ -1,56 +1,83 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 import services
 from db import get_db
 from schemas import (
-    DUPLICATE_RECORD_RESPONSE,
-    PROBLEM_JSON_MEDIA_TYPE,
-    ProblemDetails,
-    Student,
+    NOT_FOUND_RESPONSE,
+    PROBLEM_DETAILS_CONTENT,
     StudentCreate,
     StudentRecord,
 )
 
 logger = logging.getLogger(__name__)
-router = APIRouter()
+router = APIRouter(prefix="/students", tags=["students"])
+
+STUDENT_WRITE_RESPONSES = {
+    409: {
+        "description": "The selected college is no longer available",
+        "content": PROBLEM_DETAILS_CONTENT,
+    },
+    422: {
+        "description": "Invalid request or unknown college code",
+        "content": {
+            "application/json": {
+                "schema": {"$ref": "#/components/schemas/HTTPValidationError"}
+            },
+            **PROBLEM_DETAILS_CONTENT,
+        },
+    },
+}
 
 
-@router.post("/students/")
-async def student_data(s1: Student):
-    logger.info("Received POST /students/")
-    return s1
-
-
-@router.post("/students2/{college}")
-async def student_data2(college: str, age: int, student: Student):
-    logger.info("Received POST /students2/{college}")
-    retval = {"college": college, "age": age, **student.model_dump()}
-    return retval
+@router.get("", response_model=list[StudentRecord])
+def list_students(db: Annotated[Session, Depends(get_db)]) -> list[StudentRecord]:
+    logger.info("List students")
+    return services.list_students(db)
 
 
 @router.post(
-    "/students/add_new",
+    "",
     response_model=StudentRecord,
-    responses={
-        409: {
-            **DUPLICATE_RECORD_RESPONSE,
-            "description": "The selected college is no longer available",
-        },
-        422: {
-            "description": "Invalid request or unknown college code",
-            "content": {
-                "application/json": {
-                    "schema": {"$ref": "#/components/schemas/HTTPValidationError"}
-                },
-                PROBLEM_JSON_MEDIA_TYPE: {"schema": ProblemDetails.model_json_schema()},
-            },
-        },
-    },
+    status_code=status.HTTP_201_CREATED,
+    responses=STUDENT_WRITE_RESPONSES,
 )
-def add_student_to_db(student: StudentCreate, db: Annotated[Session, Depends(get_db)]):
-    logger.info("Received POST /students/add_new")
+def create_student(
+    student: StudentCreate, db: Annotated[Session, Depends(get_db)]
+) -> StudentRecord:
+    logger.info("Create student")
     return services.add_student(student, db)
+
+
+@router.get("/{id}", response_model=StudentRecord, responses={404: NOT_FOUND_RESPONSE})
+def get_student(id: int, db: Annotated[Session, Depends(get_db)]) -> StudentRecord:
+    logger.info("Read student")
+    return services.get_student(id, db)
+
+
+@router.put(
+    "/{id}",
+    response_model=StudentRecord,
+    responses={404: NOT_FOUND_RESPONSE, **STUDENT_WRITE_RESPONSES},
+)
+def update_student(
+    id: int,
+    student: StudentCreate,
+    db: Annotated[Session, Depends(get_db)],
+) -> StudentRecord:
+    logger.info("Update student")
+    return services.update_student(id, student, db)
+
+
+@router.delete(
+    "/{id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    response_class=Response,
+    responses={404: NOT_FOUND_RESPONSE},
+)
+def delete_student(id: int, db: Annotated[Session, Depends(get_db)]) -> None:
+    logger.info("Delete student")
+    services.delete_student(id, db)

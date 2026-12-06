@@ -10,18 +10,18 @@ class ProblemDetails(BaseModel):
     detail: str
 
 
-DUPLICATE_RECORD_RESPONSE = {
-    "description": "A record with the same unique value already exists",
-    "content": {
-        PROBLEM_JSON_MEDIA_TYPE: {"schema": ProblemDetails.model_json_schema()}
-    },
+PROBLEM_DETAILS_CONTENT = {
+    PROBLEM_JSON_MEDIA_TYPE: {"schema": ProblemDetails.model_json_schema()}
 }
 
-
-class Student(BaseModel):
-    id: int
-    name: str = Field(None, title="The description of the item", max_length=10)
-    subjects: list[str] = []
+DUPLICATE_RECORD_RESPONSE = {
+    "description": "A record with the same unique value already exists",
+    "content": PROBLEM_DETAILS_CONTENT,
+}
+NOT_FOUND_RESPONSE = {
+    "description": "The requested record does not exist",
+    "content": PROBLEM_DETAILS_CONTENT,
+}
 
 
 class StudentCreate(BaseModel):
@@ -43,6 +43,12 @@ class CollegeOption(BaseModel):
 
 class CollegeCreate(CollegeOption):
     model_config = ConfigDict(extra="forbid")
+    code: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+
+
+class CollegeUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1)
 
 
 class College(CollegeOption):

@@ -38,7 +38,7 @@ class ForeignKeyError(Exception):
     """The write violated a foreign-key constraint."""
 
 
-def _insert(db: Session) -> None:
+def _commit(db: Session) -> None:
     try:
         db.commit()
     except IntegrityError as exc:
@@ -59,8 +59,20 @@ def _insert(db: Session) -> None:
 def insert(db: Session, row: object) -> None:
     """Add a mapped row, commit all pending changes, and refresh the row."""
     db.add(row)
-    _insert(db)
+    _commit(db)
     db.refresh(row)
+
+
+def update(db: Session, row: object) -> None:
+    """Commit pending changes and refresh the updated row."""
+    _commit(db)
+    db.refresh(row)
+
+
+def delete(db: Session, row: object) -> None:
+    """Delete a mapped row and commit pending changes."""
+    db.delete(row)
+    _commit(db)
 
 
 def get_db():

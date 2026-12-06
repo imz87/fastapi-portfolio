@@ -5,7 +5,7 @@ from fastapi.responses import JSONResponse
 
 from db import DuplicateError, ForeignKeyError
 from schemas import PROBLEM_JSON_MEDIA_TYPE, ProblemDetails
-from services import UnknownCollegeCodeError
+from services import RecordNotFoundError, UnknownCollegeCodeError
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +60,22 @@ async def handle_unknown_college_code(
     )
 
 
+async def handle_record_not_found(
+    request: Request, _exc: RecordNotFoundError
+) -> JSONResponse:
+    logger.info("Rejected %s request: record not found", request.method)
+    return _problem_response(
+        ProblemDetails(
+            type="/problems/record-not-found",
+            title="Record not found",
+            status=status.HTTP_404_NOT_FOUND,
+            detail="The requested record does not exist.",
+        )
+    )
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(DuplicateError, handle_duplicate_error)
     app.add_exception_handler(ForeignKeyError, handle_foreign_key_error)
     app.add_exception_handler(UnknownCollegeCodeError, handle_unknown_college_code)
+    app.add_exception_handler(RecordNotFoundError, handle_record_not_found)

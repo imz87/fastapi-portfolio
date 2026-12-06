@@ -30,19 +30,31 @@ shared **FastAPI** configuration from the run dropdown and click **Run**.
 It runs the same Uvicorn command from the project directory with development
 logging enabled.
 
-## Student and college inserts
+## Student and college API
 
-| Endpoint | Example request body |
-| --- | --- |
-| `POST /colleges/add_new` | `{"name": "Engineering", "code": "ENG"}` |
-| `POST /students/add_new` | `{"name": "Ada", "subjects": ["Math"], "college_code": "ENG"}` |
+| Operation | Students | Colleges |
+| --- | --- | --- |
+| Create (`201`) | `POST /students` | `POST /colleges` |
+| List (`200`) | `GET /students` | `GET /colleges` |
+| Read one (`200`) | `GET /students/{id}` | `GET /colleges/{code}` |
+| Update (`200`) | `PUT /students/{id}` | `PUT /colleges/{code}` |
+| Delete (`204`) | `DELETE /students/{id}` | `DELETE /colleges/{code}` |
 
-Create the college first. `GET /colleges` lists names and codes for a picker.
-College codes are unique and case-sensitive. Both inserts return a generated
-`id`, and student inserts keep the college ID as an internal foreign key.
-An unknown college code returns `422` Problem Details. `POST /students/` and
-`POST /students2/{college}` keep their existing behavior and do not write to
-the database.
+Create the college first with `{"name": "Engineering", "code": "ENG"}`.
+Then create a student with `{"name": "Ada", "subjects": ["Math"], "college_code": "ENG"}`.
+Both create endpoints return a generated `id`. `GET /colleges` lists names and
+codes for a picker. College codes are unique, case-sensitive, and may contain
+letters, digits, underscores, and hyphens, starting with a letter or digit.
+
+Student updates use the same body as creation. To change a student's college,
+submit the new `college_code`; the database stores the internal foreign key.
+College updates accept `{"name": "New name"}` and leave the code unchanged.
+Deleting a college that still has students returns `409` without deleting
+any records. Missing records return `404`, and an unknown `college_code` in a
+student request returns `422`.
+
+The old `/add_new` and `/students2/{college}` routes are no longer available.
+Route logs start with the operation and resource, such as `Update student`.
 
 If you already have a `bookstore.db` from before college codes, stop the server
 and run `python -m migrate_college_codes` once before restarting. The command
@@ -73,5 +85,11 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests use FastAPI's `TestClient` and temporary SQLite files; no running
-server or database setup is needed.
+- `tests/api/`: Use FastAPI's `TestClient` and mock the service layer. Keep one
+  test per HTTP method and path; assert the response and the service call.
+- `tests/services/`: Call services directly with isolated SQLite databases.
+  Cover successful operations, missing records, and database conflicts.
+- `tests/persistence/`: Test low-level database helpers such as error translation
+  and transaction rollback.
+
+No running server or database setup is needed.
