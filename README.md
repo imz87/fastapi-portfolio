@@ -64,12 +64,12 @@ IDs in URLs must be positive integers. Student and college names and
 individual subject entries are trimmed and cannot be blank. Student names have
 a 10-character limit; an empty subjects list is allowed.
 
-Student updates still accept `{"name": "Ada", "subjects": ["Math"], "college_code": "ENG"}`.
-Student responses still include `college_code`.
+Student updates use the same body as creation. To change a student's college,
+submit the new `college_id`. Student responses include `college_id` as well.
 College updates accept `{"name": "New name"}` and leave the code unchanged.
 Deleting a college that still has students returns `409` without deleting
 any records. Missing records return `404`. An unknown `college_id` on student
-creation or `college_code` on student update returns `422`.
+creation or update returns `422`.
 
 The old `/add_new` and `/students2/{college}` routes are no longer available.
 Route logs start with the operation and resource, such as `Update student`.

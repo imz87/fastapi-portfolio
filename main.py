@@ -10,12 +10,10 @@ from infra.logging_config import configure_logging
 from routers import colleges, students
 from services.exceptions import (
     RecordNotFoundError,
-    UnknownCollegeCodeError,
     UnknownCollegeIdError,
     handle_duplicate_error,
     handle_foreign_key_error,
     handle_record_not_found,
-    handle_unknown_college_code,
     handle_unknown_college_id,
 )
 
@@ -31,7 +29,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(db.DuplicateError, handle_duplicate_error)
     app.add_exception_handler(db.ForeignKeyError, handle_foreign_key_error)
-    app.add_exception_handler(UnknownCollegeCodeError, handle_unknown_college_code)
     app.add_exception_handler(UnknownCollegeIdError, handle_unknown_college_id)
     app.add_exception_handler(RecordNotFoundError, handle_record_not_found)
 

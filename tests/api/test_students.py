@@ -4,17 +4,17 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from schemas.students import Student, StudentCreate, StudentUpdate
+from schemas.students import Student, StudentCreate
 from services import students as student_service
 
 
 @pytest.fixture
 def student() -> Student:
-    return Student(id=1, name="Ada", subjects=["Math"], college_code="ENG")
+    return Student(id=1, name="Ada", subjects=["Math"], college_id=2)
 
 
 def test_create(client: TestClient, session: Session, student: Student):
-    payload = {"name": student.name, "subjects": student.subjects, "college_id": 2}
+    payload = student.model_dump(exclude={"id"})
 
     with patch.object(
         student_service, "add", autospec=True, return_value=student
@@ -49,7 +49,7 @@ def test_get(client: TestClient, session: Session, student: Student):
 
 
 def test_update(client: TestClient, session: Session, student: Student):
-    updated = student.model_copy(update={"college_code": "SCI"})
+    updated = student.model_copy(update={"college_id": 3})
     payload = updated.model_dump(exclude={"id"})
 
     with patch.object(
@@ -60,7 +60,7 @@ def test_update(client: TestClient, session: Session, student: Student):
     assert response.status_code == 200
     assert response.json() == updated.model_dump()
     update.assert_called_once_with(
-        student.id, StudentUpdate.model_validate(payload), session
+        student.id, StudentCreate.model_validate(payload), session
     )
 
 

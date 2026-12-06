@@ -9,10 +9,6 @@ from schemas.errors import PROBLEM_JSON_MEDIA_TYPE, ProblemDetails
 logger = logging.getLogger(__name__)
 
 
-class UnknownCollegeCodeError(Exception):
-    """No college matches the submitted code."""
-
-
 class UnknownCollegeIdError(Exception):
     """No college matches the submitted ID."""
 
@@ -53,20 +49,6 @@ async def handle_foreign_key_error(
             title="Foreign-key conflict",
             status=status.HTTP_409_CONFLICT,
             detail="A referenced record is missing or still in use.",
-        )
-    )
-
-
-async def handle_unknown_college_code(
-    request: Request, _exc: UnknownCollegeCodeError
-) -> JSONResponse:
-    logger.info("Rejected %s request: unknown college code", request.method)
-    return _problem_response(
-        ProblemDetails(
-            type="/problems/unknown-college-code",
-            title="Unknown college code",
-            status=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            detail="No college matches college_code. Use GET /colleges to find a valid code.",
         )
     )
 
