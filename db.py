@@ -1,14 +1,25 @@
 import sqlite3
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import Session, sessionmaker
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///./bookstore.db"
-engine = create_engine(
-    SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False}
-)
+
+
+def _enable_foreign_keys(connection: sqlite3.Connection, _connection_record: object):
+    connection.execute("PRAGMA foreign_keys = ON").close()
+
+
+def create_sqlite_engine(database_url: str) -> Engine:
+    engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    event.listen(engine, "connect", _enable_foreign_keys)
+    return engine
+
+
+engine = create_sqlite_engine(SQLALCHEMY_DATABASE_URL)
 
 session = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -19,16 +30,25 @@ class DuplicateError(Exception):
     """The write violated a primary-key or unique constraint."""
 
 
+class ForeignKeyError(Exception):
+    """The write violated a foreign-key constraint."""
+
+
 def _insert(db: Session) -> None:
     try:
         db.commit()
     except IntegrityError as exc:
         db.rollback()
         cause = exc.orig
-        if isinstance(cause, sqlite3.IntegrityError) and getattr(
-            cause, "sqlite_errorcode", None
-        ) in (sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY, sqlite3.SQLITE_CONSTRAINT_UNIQUE):
-            raise DuplicateError from exc
+        if isinstance(cause, sqlite3.IntegrityError):
+            error_code = getattr(cause, "sqlite_errorcode", None)
+            if error_code in (
+                sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY,
+                sqlite3.SQLITE_CONSTRAINT_UNIQUE,
+            ):
+                raise DuplicateError from exc
+            if error_code == sqlite3.SQLITE_CONSTRAINT_FOREIGNKEY:
+                raise ForeignKeyError from exc
         raise
 
 

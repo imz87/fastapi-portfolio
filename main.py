@@ -7,8 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import db
 import models
-from routers import books, greetings, invoices, students
-from schemas import PROBLEM_JSON_MEDIA_TYPE, ProblemDetails
+from exception_handlers import register_exception_handlers
+from routers import books, colleges, greetings, invoices, students
 
 logging.basicConfig(
     level=logging.INFO,
@@ -45,3 +45,4 @@ app.include_router(greetings.router)
 app.include_router(students.router)
 app.include_router(invoices.router)
 app.include_router(books.router)
+app.include_router(colleges.router)

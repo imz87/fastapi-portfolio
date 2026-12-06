@@ -17,8 +17,8 @@ python -m uvicorn main:app --reload
 
 Open <http://127.0.0.1:8000/> for the API response or
 <http://127.0.0.1:8000/docs> for the interactive API docs.
-On startup, the app creates the `book` table in the local `bookstore.db` file
-if the table is missing.
+On startup, the app creates the `book`, `student`, and `college` tables in
+the local `bookstore.db` file if they are missing.
 
 ### Run from PyCharm
 
@@ -26,6 +26,17 @@ Open `python/fastapi-ex1` as the PyCharm project and select the `.venv`
 Python interpreter in **Settings → Python Interpreter**. Then choose the
 shared **FastAPI** configuration from the run dropdown and click **Run**.
 It runs the same Uvicorn command as above from the project directory.
+
+## Student and college inserts
+
+| Endpoint | Example request body |
+| --- | --- |
+| `POST /students/add_new` | `{"id": 1, "name": "Ada", "subjects": ["Math"]}` |
+| `POST /colleges/add_new` | `{"id": 1, "name": "Engineering"}` |
+
+Both endpoints return the saved record. `POST /students/` and
+`POST /students2/{college}` keep their existing behavior and do not write to
+the database.
 
 ## API errors
 
