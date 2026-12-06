@@ -4,16 +4,16 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from schemas.students import StudentCreate, StudentRecord
+from schemas.students import StudentCreate, StudentRead
 from services import students as student_service
 
 
 @pytest.fixture
-def student() -> StudentRecord:
-    return StudentRecord(id=1, name="Ada", subjects=["Math"], college_code="ENG")
+def student() -> StudentRead:
+    return StudentRead(id=1, name="Ada", subjects=["Math"], college_code="ENG")
 
 
-def test_create_student(client: TestClient, session: Session, student: StudentRecord):
+def test_create_student(client: TestClient, session: Session, student: StudentRead):
     payload = student.model_dump(exclude={"id"})
 
     with patch.object(
@@ -26,7 +26,7 @@ def test_create_student(client: TestClient, session: Session, student: StudentRe
     add.assert_called_once_with(StudentCreate.model_validate(payload), session)
 
 
-def test_list_students(client: TestClient, session: Session, student: StudentRecord):
+def test_list_students(client: TestClient, session: Session, student: StudentRead):
     with patch.object(
         student_service, "list_students", autospec=True, return_value=[student]
     ) as list_students:
@@ -37,7 +37,7 @@ def test_list_students(client: TestClient, session: Session, student: StudentRec
     list_students.assert_called_once_with(session)
 
 
-def test_get_student(client: TestClient, session: Session, student: StudentRecord):
+def test_get_student(client: TestClient, session: Session, student: StudentRead):
     with patch.object(
         student_service, "get_student", autospec=True, return_value=student
     ) as get:
@@ -48,7 +48,7 @@ def test_get_student(client: TestClient, session: Session, student: StudentRecor
     get.assert_called_once_with(student.id, session)
 
 
-def test_update_student(client: TestClient, session: Session, student: StudentRecord):
+def test_update_student(client: TestClient, session: Session, student: StudentRead):
     updated = student.model_copy(update={"college_code": "SCI"})
     payload = updated.model_dump(exclude={"id"})
 
