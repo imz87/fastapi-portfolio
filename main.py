@@ -1,7 +1,11 @@
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from routers import books, greetings, invoices, students
+
+logging.basicConfig(level=logging.INFO)
 
 app = FastAPI()
 

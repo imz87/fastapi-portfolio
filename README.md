@@ -18,6 +18,13 @@ python -m uvicorn main:app --reload
 Open <http://127.0.0.1:8000/> for the API response or
 <http://127.0.0.1:8000/docs> for the interactive API docs.
 
+### Run from PyCharm
+
+Open `python/fastapi-ex1` as the PyCharm project and select the `.venv`
+Python interpreter in **Settings → Python Interpreter**. Then choose the
+shared **FastAPI** configuration from the run dropdown and click **Run**.
+It runs the same Uvicorn command as above from the project directory.
+
 ## Run the tests
 
 From this directory, with the virtual environment active:
