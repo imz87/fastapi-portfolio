@@ -17,6 +17,8 @@ python -m uvicorn main:app --reload
 
 Open <http://127.0.0.1:8000/> for the API response or
 <http://127.0.0.1:8000/docs> for the interactive API docs.
+On startup, the app creates the `book` table in the local `bookstore.db` file
+if the table is missing.
 
 ### Run from PyCharm
 
@@ -34,4 +36,5 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests use FastAPI's `TestClient`; no running server or database is needed.
+The tests use FastAPI's `TestClient` and temporary SQLite files; no running
+server or database setup is needed.
