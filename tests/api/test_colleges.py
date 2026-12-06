@@ -41,11 +41,11 @@ def test_get(client: TestClient, session: Session, college: College):
     with patch.object(
         college_service, "get", autospec=True, return_value=college
     ) as get:
-        response = client.get(f"/colleges/{college.code}")
+        response = client.get(f"/colleges/{college.id}")
 
     assert response.status_code == 200
     assert response.json() == college.model_dump()
-    get.assert_called_once_with(college.code, session)
+    get.assert_called_once_with(college.id, session)
 
 
 def test_update(client: TestClient, session: Session, college: College):
@@ -55,12 +55,12 @@ def test_update(client: TestClient, session: Session, college: College):
     with patch.object(
         college_service, "update", autospec=True, return_value=updated
     ) as update:
-        response = client.put(f"/colleges/{college.code}", json=payload)
+        response = client.put(f"/colleges/{college.id}", json=payload)
 
     assert response.status_code == 200
     assert response.json() == updated.model_dump()
     update.assert_called_once_with(
-        college.code, CollegeUpdate.model_validate(payload), session
+        college.id, CollegeUpdate.model_validate(payload), session
     )
 
 
@@ -68,8 +68,8 @@ def test_delete(client: TestClient, session: Session):
     with patch.object(
         college_service, "delete", autospec=True, return_value=None
     ) as delete:
-        response = client.delete("/colleges/ENG")
+        response = client.delete("/colleges/1")
 
     assert response.status_code == 204
     assert response.content == b""
-    delete.assert_called_once_with("ENG", session)
+    delete.assert_called_once_with(1, session)

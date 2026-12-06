@@ -49,9 +49,9 @@ logging enabled.
 | --- | --- | --- |
 | Create (`201`) | `POST /students` | `POST /colleges` |
 | List (`200`) | `GET /students` | `GET /colleges` |
-| Read one (`200`) | `GET /students/{id}` | `GET /colleges/{code}` |
-| Update (`200`) | `PUT /students/{id}` | `PUT /colleges/{code}` |
-| Delete (`204`) | `DELETE /students/{id}` | `DELETE /colleges/{code}` |
+| Read one (`200`) | `GET /students/{id}` | `GET /colleges/{id}` |
+| Update (`200`) | `PUT /students/{id}` | `PUT /colleges/{id}` |
+| Delete (`204`) | `DELETE /students/{id}` | `DELETE /colleges/{id}` |
 
 Create the college first with `{"name": "Engineering", "code": "ENG"}`.
 Then create a student with `{"name": "Ada", "subjects": ["Math"], "college_code": "ENG"}`.
@@ -59,7 +59,7 @@ Both create endpoints return a generated `id`. College create, list, detail,
 and update responses all include `id`, `name`, and `code` for each college.
 College codes are unique, case-sensitive, and may contain
 letters, digits, underscores, and hyphens, starting with a letter or digit.
-Student IDs in URLs must be positive integers. Student and college names and
+IDs in URLs must be positive integers. Student and college names and
 individual subject entries are trimmed and cannot be blank. Student names have
 a 10-character limit; an empty subjects list is allowed.
 

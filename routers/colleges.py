@@ -1,7 +1,7 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Path, Response, status
 from sqlalchemy.orm import Session
 
 from db import get_db
@@ -15,6 +15,8 @@ from services import colleges as college_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/colleges", tags=["colleges"])
+
+CollegeId = Annotated[int, Path(gt=0)]
 
 
 @router.get("", name="list_colleges", response_model=list[College])
@@ -36,31 +38,31 @@ def create(college: CollegeCreate, db: Annotated[Session, Depends(get_db)]) -> C
 
 
 @router.get(
-    "/{code}",
+    "/{id}",
     name="get_college",
     response_model=College,
     responses={404: NOT_FOUND_RESPONSE},
 )
-def get(code: str, db: Annotated[Session, Depends(get_db)]) -> College:
+def get(id: CollegeId, db: Annotated[Session, Depends(get_db)]) -> College:
     logger.info("Read college")
-    return college_service.get(code, db)
+    return college_service.get(id, db)
 
 
 @router.put(
-    "/{code}",
+    "/{id}",
     name="update_college",
     response_model=College,
     responses={404: NOT_FOUND_RESPONSE},
 )
 def update(
-    code: str, college: CollegeUpdate, db: Annotated[Session, Depends(get_db)]
+    id: CollegeId, college: CollegeUpdate, db: Annotated[Session, Depends(get_db)]
 ) -> College:
     logger.info("Update college")
-    return college_service.update(code, college, db)
+    return college_service.update(id, college, db)
 
 
 @router.delete(
-    "/{code}",
+    "/{id}",
     name="delete_college",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
@@ -72,6 +74,6 @@ def update(
         },
     },
 )
-def delete(code: str, db: Annotated[Session, Depends(get_db)]) -> None:
+def delete(id: CollegeId, db: Annotated[Session, Depends(get_db)]) -> None:
     logger.info("Delete college")
-    college_service.delete(code, db)
+    college_service.delete(id, db)
