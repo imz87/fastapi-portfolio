@@ -22,5 +22,6 @@ def configure_logging() -> None:
     for handler in logging.getLogger("uvicorn.access").handlers:
         handler.setFormatter(access_formatter)
 
-    sql_level = logging.INFO if getenv("APP_ENV") == "development" else logging.WARNING
+    app_env = getenv("APP_ENV", "development")
+    sql_level = logging.INFO if app_env == "development" else logging.WARNING
     logging.getLogger("sqlalchemy.engine").setLevel(sql_level)

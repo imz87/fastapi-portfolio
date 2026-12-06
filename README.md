@@ -12,15 +12,17 @@ Start the development server:
 
 ```sh
 source .venv/bin/activate
-APP_ENV=development python -m uvicorn main:app --reload
+python -m uvicorn main:app --reload
 ```
 
 Open <http://127.0.0.1:8000/docs> for the interactive API docs.
 On startup, the app creates the `student` and `college` tables in the local
 `bookstore.db` file if they are missing.
 
-`APP_ENV=development` enables SQL statement logging. Bound parameter values
-are hidden. Uvicorn access logs use the same timestamped format as app logs.
+When `APP_ENV` is unset, the app defaults to `development` and logs SQL
+statements with bound parameter values hidden. Set `APP_ENV=production` to
+disable SQL statement logging. Uvicorn access logs use the same timestamped
+format as app logs.
 
 ### Run from PyCharm
 
