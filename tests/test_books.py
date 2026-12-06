@@ -51,6 +51,20 @@ def test_add_new_rejects_duplicate_book(
     response = client.post("/add_new", json=duplicate)
 
     assert response.status_code == 409
+    assert response.headers["content-type"] == "application/problem+json"
     assert response.json() == {
-        "detail": "A record with the same unique value already exists."
+        "type": "/problems/duplicate-record",
+        "title": "Duplicate record",
+        "status": 409,
+        "detail": "A record with the same unique value already exists.",
     }
+
+
+def test_openapi_documents_duplicate_book_as_problem_details(client: TestClient):
+    response = client.get("/openapi.json")
+
+    assert response.status_code == 200
+    conflict = response.json()["paths"]["/add_new"]["post"]["responses"]["409"]
+    assert set(conflict["content"]) == {"application/problem+json"}
+    schema = conflict["content"]["application/problem+json"]["schema"]
+    assert set(schema["required"]) == {"type", "title", "status", "detail"}

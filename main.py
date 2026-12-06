@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 import db
 import models
 from routers import books, greetings, invoices, students
+from schemas import PROBLEM_JSON_MEDIA_TYPE, ProblemDetails
 
 logging.basicConfig(
     level=logging.INFO,
@@ -32,9 +33,16 @@ async def handle_duplicate_error(
     request: Request, _exc: db.DuplicateError
 ) -> JSONResponse:
     logger.info("Rejected %s request: duplicate record", request.method)
+    problem = ProblemDetails(
+        type="/problems/duplicate-record",
+        title="Duplicate record",
+        status=status.HTTP_409_CONFLICT,
+        detail="A record with the same unique value already exists.",
+    )
     return JSONResponse(
-        status_code=status.HTTP_409_CONFLICT,
-        content={"detail": "A record with the same unique value already exists."},
+        status_code=problem.status,
+        content=problem.model_dump(),
+        media_type=PROBLEM_JSON_MEDIA_TYPE,
     )
 
 

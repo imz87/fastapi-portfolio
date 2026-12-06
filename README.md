@@ -27,6 +27,15 @@ Python interpreter in **Settings → Python Interpreter**. Then choose the
 shared **FastAPI** configuration from the run dropdown and click **Run**.
 It runs the same Uvicorn command as above from the project directory.
 
+## API errors
+
+Duplicate inserts return `409 Conflict` as
+[Problem Details (RFC 9457)](https://www.rfc-editor.org/rfc/rfc9457.html) with
+`Content-Type: application/problem+json`. The response includes `type`, `title`,
+`status`, and `detail`. Clients can identify duplicate inserts by the type
+`/problems/duplicate-record` rather than parsing the detail message. FastAPI's
+default validation errors are unchanged.
+
 ## Run the tests
 
 From this directory, with the virtual environment active:

@@ -3,6 +3,15 @@ from typing import Tuple
 
 from pydantic import BaseModel, ConfigDict, Field
 
+PROBLEM_JSON_MEDIA_TYPE = "application/problem+json"
+
+
+class ProblemDetails(BaseModel):
+    type: str
+    title: str
+    status: int
+    detail: str
+
 
 class Student(BaseModel):
     id: int

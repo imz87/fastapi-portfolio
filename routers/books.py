@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 import services
 from db import get_db
-from schemas import Book
+from schemas import PROBLEM_JSON_MEDIA_TYPE, Book, ProblemDetails
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -23,7 +23,14 @@ def add_book(book: Book):
 @router.post(
     "/add_new",
     response_model=Book,
-    responses={409: {"description": "Book ID or title already exists"}},
+    responses={
+        409: {
+            "description": "Book ID or title already exists",
+            "content": {
+                PROBLEM_JSON_MEDIA_TYPE: {"schema": ProblemDetails.model_json_schema()}
+            },
+        }
+    },
 )
 def add_book_to_db(b1: Book, db: Session = Depends(get_db)):
     logger.info("Received POST /add_new")
