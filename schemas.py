@@ -29,10 +29,8 @@ class Customer(BaseModel):
     prod: Tuple[Product]
 
 
-
-data = []
 class Book(BaseModel):
-   id: int
-   title: str
-   author: str
-   publisher: str
+    id: int
+    title: str
+    author: str
+    publisher: str
