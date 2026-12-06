@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from schemas.colleges import CollegeCreate, CollegeUpdate
+from schemas.colleges import CollegeCreate
 from schemas.students import StudentCreate
 
 
@@ -40,37 +40,13 @@ def test_student_input_requires_positive_college_id(college_id: int):
     assert error.value.errors()[0]["loc"] == ("college_id",)
 
 
-def test_student_input_rejects_college_code_as_a_reference():
-    with pytest.raises(ValidationError) as error:
-        StudentCreate.model_validate({"name": "Ada", "college_code": "ENG"})
-
-    assert {issue["loc"] for issue in error.value.errors()} == {
-        ("college_id",),
-        ("college_code",),
-    }
-
-
-@pytest.mark.parametrize("code", ["", "ENG/1", "ENG 1", "_ENG"])
-def test_college_rejects_malformed_codes(code: str):
-    with pytest.raises(ValidationError) as error:
-        CollegeCreate(name="Engineering", code=code)
-
-    assert error.value.errors()[0]["loc"] == ("code",)
-
-
-def test_college_name_is_trimmed_on_create_and_update():
-    college = CollegeCreate(name=" Engineering  ", code="ENG")
-    changes = CollegeUpdate(name=" Science  ")
-
+def test_college_name_is_trimmed():
+    college = CollegeCreate(name=" Engineering  ")
     assert college.name == "Engineering"
-    assert changes.name == "Science"
 
 
-def test_college_name_cannot_be_blank_on_create_or_update():
-    with pytest.raises(ValidationError) as create_error:
-        CollegeCreate(name="    ", code="ENG")
-    with pytest.raises(ValidationError) as update_error:
-        CollegeUpdate(name="    ")
+def test_college_name_cannot_be_blank():
+    with pytest.raises(ValidationError) as error:
+        CollegeCreate(name="    ")
 
-    assert create_error.value.errors()[0]["loc"] == ("name",)
-    assert update_error.value.errors()[0]["loc"] == ("name",)
+    assert error.value.errors()[0]["loc"] == ("name",)

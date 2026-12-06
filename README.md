@@ -53,20 +53,18 @@ logging enabled.
 | Update (`200`) | `PUT /students/{id}` | `PUT /colleges/{id}` |
 | Delete (`204`) | `DELETE /students/{id}` | `DELETE /colleges/{id}` |
 
-Create the college first with `{"name": "Engineering", "code": "ENG"}`.
+Create the college first with `{"name": "Engineering"}`.
 Then use the college's returned ID to create a student, for example
 `{"name": "Ada", "subjects": ["Math"], "college_id": 1}`.
-Both create endpoints return a generated `id`. College create, list, detail,
-and update responses all include `id`, `name`, and `code` for each college.
-College codes are unique, case-sensitive, and may contain
-letters, digits, underscores, and hyphens, starting with a letter or digit.
+Both create endpoints return a generated `id`. College responses include
+`id` and `name`.
 IDs in URLs must be positive integers. Student and college names and
 individual subject entries are trimmed and cannot be blank. Student names have
 a 10-character limit; an empty subjects list is allowed.
 
 Student updates use the same body as creation. To change a student's college,
 submit the new `college_id`. Student responses include `college_id` as well.
-College updates accept `{"name": "New name"}` and leave the code unchanged.
+College create and update requests both accept only `name`.
 Deleting a college that still has students returns `409` without deleting
 any records. Missing records return `404`. An unknown `college_id` on student
 creation or update returns `422`.
@@ -74,12 +72,19 @@ creation or update returns `422`.
 The old `/add_new` and `/students2/{college}` routes are no longer available.
 Route logs start with the operation and resource, such as `Update student`.
 
-If you already have a `bookstore.db` from before college codes, stop the server
-and run `python -m migrate_college_codes` once before restarting. The command
-upgrades empty legacy college and student tables. If a legacy table already has
-records that need codes or college assignments, the command stops without
-modifying the database; those values need to be backfilled explicitly. A fresh
-database does not need this step.
+If an older local `bookstore.db` still has the retired college `code` column,
+stop the server and run this one-time upgrade with SQLite 3.35 or later. It
+keeps college IDs and student links intact. A fresh database does not need it.
+
+```sh
+sqlite3 -bail bookstore.db <<'SQL'
+PRAGMA foreign_keys = ON;
+BEGIN;
+DROP INDEX IF EXISTS ix_college_code;
+ALTER TABLE college DROP COLUMN code;
+COMMIT;
+SQL
+```
 
 If an older local database still contains the retired `book` table, run
 `DROP TABLE IF EXISTS book;` against that SQLite file to remove the table and
@@ -87,12 +92,12 @@ its data. The app does not drop tables on startup.
 
 ## API errors
 
-Duplicate inserts return `409 Conflict` as
+Expected API errors use
 [Problem Details (RFC 9457)](https://www.rfc-editor.org/rfc/rfc9457.html) with
 `Content-Type: application/problem+json`. The response includes `type`, `title`,
-`status`, and `detail`. Clients can identify duplicate inserts by the type
-`/problems/duplicate-record` rather than parsing the detail message. FastAPI's
-default validation errors are unchanged.
+`status`, and `detail`. For example, deleting a college with students returns
+`409 Conflict` with type `/problems/foreign-key-conflict`. FastAPI's default
+validation errors are unchanged.
 
 ## Run the tests
 

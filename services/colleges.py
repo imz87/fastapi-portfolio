@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 import db as persistence
 from models import Colleges
-from schemas.colleges import College, CollegeCreate, CollegeUpdate
+from schemas.colleges import College, CollegeCreate
 from services.exceptions import RecordNotFoundError
 
 
@@ -15,13 +15,13 @@ def _get_record(id: int, db: Session) -> Colleges:
 
 
 def add(college: CollegeCreate, db: Session) -> College:
-    record = Colleges(name=college.name, code=college.code)
+    record = Colleges(name=college.name)
     persistence.insert(db, record)
     return College.model_validate(record)
 
 
 def list_all(db: Session) -> list[College]:
-    records = db.scalars(select(Colleges).order_by(Colleges.name, Colleges.code))
+    records = db.scalars(select(Colleges).order_by(Colleges.name, Colleges.id))
     return [College.model_validate(record) for record in records]
 
 
@@ -29,7 +29,7 @@ def get(id: int, db: Session) -> College:
     return College.model_validate(_get_record(id, db))
 
 
-def update(id: int, college: CollegeUpdate, db: Session) -> College:
+def update(id: int, college: CollegeCreate, db: Session) -> College:
     record = _get_record(id, db)
     record.name = college.name
     persistence.update(db, record)

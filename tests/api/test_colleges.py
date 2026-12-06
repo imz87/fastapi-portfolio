@@ -4,13 +4,13 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from schemas.colleges import College, CollegeCreate, CollegeUpdate
+from schemas.colleges import College, CollegeCreate
 from services import colleges as college_service
 
 
 @pytest.fixture
 def college() -> College:
-    return College(id=1, name="Engineering", code="ENG")
+    return College(id=1, name="Engineering")
 
 
 def test_create(client: TestClient, session: Session, college: College):
@@ -33,7 +33,7 @@ def test_list_all(client: TestClient, session: Session, college: College):
         response = client.get("/colleges")
 
     assert response.status_code == 200
-    assert response.json() == [{"id": 1, "name": "Engineering", "code": "ENG"}]
+    assert response.json() == [{"id": 1, "name": "Engineering"}]
     list_all.assert_called_once_with(session)
 
 
@@ -60,7 +60,7 @@ def test_update(client: TestClient, session: Session, college: College):
     assert response.status_code == 200
     assert response.json() == updated.model_dump()
     update.assert_called_once_with(
-        college.id, CollegeUpdate.model_validate(payload), session
+        college.id, CollegeCreate.model_validate(payload), session
     )
 
 

@@ -20,7 +20,7 @@ def db_session() -> Iterator[Session]:
 
 @pytest.fixture
 def college(db_session: Session) -> Colleges:
-    college = Colleges(name="Engineering", code="ENG")
+    college = Colleges(name="Engineering")
     db_session.add(college)
     db_session.commit()
     return college

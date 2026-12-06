@@ -60,7 +60,7 @@ def test_get_rejects_unknown_id(db_session: Session):
 
 
 def test_update_persists_changes(db_session: Session, student: Students):
-    next_college = Colleges(name="Science", code="SCI")
+    next_college = Colleges(name="Science")
     db_session.add(next_college)
     db_session.commit()
     student_id = student.id

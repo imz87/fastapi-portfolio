@@ -5,12 +5,8 @@ from fastapi import APIRouter, Depends, Path, Response, status
 from sqlalchemy.orm import Session
 
 from db import get_db
-from schemas.colleges import College, CollegeCreate, CollegeUpdate
-from schemas.errors import (
-    DUPLICATE_RECORD_RESPONSE,
-    NOT_FOUND_RESPONSE,
-    PROBLEM_DETAILS_CONTENT,
-)
+from schemas.colleges import College, CollegeCreate
+from schemas.errors import NOT_FOUND_RESPONSE, PROBLEM_DETAILS_CONTENT
 from services import colleges as college_service
 
 logger = logging.getLogger(__name__)
@@ -30,7 +26,6 @@ def list_all(db: Annotated[Session, Depends(get_db)]) -> list[College]:
     name="create_college",
     response_model=College,
     status_code=status.HTTP_201_CREATED,
-    responses={409: DUPLICATE_RECORD_RESPONSE},
 )
 def create(college: CollegeCreate, db: Annotated[Session, Depends(get_db)]) -> College:
     logger.info("Create college")
@@ -55,7 +50,7 @@ def get(id: CollegeId, db: Annotated[Session, Depends(get_db)]) -> College:
     responses={404: NOT_FOUND_RESPONSE},
 )
 def update(
-    id: CollegeId, college: CollegeUpdate, db: Annotated[Session, Depends(get_db)]
+    id: CollegeId, college: CollegeCreate, db: Annotated[Session, Depends(get_db)]
 ) -> College:
     logger.info("Update college")
     return college_service.update(id, college, db)
