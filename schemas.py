@@ -13,10 +13,32 @@ class ProblemDetails(BaseModel):
     detail: str
 
 
+DUPLICATE_RECORD_RESPONSE = {
+    "description": "A record with the same unique value already exists",
+    "content": {
+        PROBLEM_JSON_MEDIA_TYPE: {"schema": ProblemDetails.model_json_schema()}
+    },
+}
+
+
 class Student(BaseModel):
     id: int
     name: str = Field(None, title="The description of the item", max_length=10)
     subjects: List[str] = []
+
+
+class StudentRecord(Student):
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str = Field(max_length=10)
+    college_id: int
+
+
+class College(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str = Field(min_length=1)
 
 
 class Supplier(BaseModel):
