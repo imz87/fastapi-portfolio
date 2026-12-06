@@ -15,8 +15,7 @@ source .venv/bin/activate
 APP_ENV=development python -m uvicorn main:app --reload
 ```
 
-Open <http://127.0.0.1:8000/> for the API response or
-<http://127.0.0.1:8000/docs> for the interactive API docs.
+Open <http://127.0.0.1:8000/docs> for the interactive API docs.
 On startup, the app creates the `book`, `student`, and `college` tables in
 the local `bookstore.db` file if they are missing.
 

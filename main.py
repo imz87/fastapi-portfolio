@@ -8,7 +8,7 @@ import db
 import models
 from exception_handlers import register_exception_handlers
 from logging_config import configure_logging
-from routers import books, colleges, greetings, students
+from routers import books, colleges, students
 
 configure_logging()
 
@@ -37,7 +37,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(greetings.router)
 app.include_router(students.router)
 app.include_router(books.router)
 app.include_router(colleges.router)
