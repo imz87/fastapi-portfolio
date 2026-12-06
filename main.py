@@ -5,7 +5,11 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from routers import books, greetings, invoices, students
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)][%(name)] %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S %z",
+)
 
 app = FastAPI()
 
