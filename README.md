@@ -53,8 +53,9 @@ logging enabled.
 
 Create the college first with `{"name": "Engineering", "code": "ENG"}`.
 Then create a student with `{"name": "Ada", "subjects": ["Math"], "college_code": "ENG"}`.
-Both create endpoints return a generated `id`. `GET /colleges` lists names and
-codes for a picker. College codes are unique, case-sensitive, and may contain
+Both create endpoints return a generated `id`. College create, list, detail,
+and update responses all include `id`, `name`, and `code` for each college.
+College codes are unique, case-sensitive, and may contain
 letters, digits, underscores, and hyphens, starting with a letter or digit.
 Student IDs in URLs must be positive integers. Student and college names and
 individual subject entries are trimmed and cannot be blank. Student names have
