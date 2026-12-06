@@ -31,51 +31,57 @@ STUDENT_WRITE_RESPONSES = {
 }
 
 
-@router.get("", response_model=list[Student])
-def list_students(db: Annotated[Session, Depends(get_db)]) -> list[Student]:
+@router.get("", name="list_students", response_model=list[Student])
+def list_all(db: Annotated[Session, Depends(get_db)]) -> list[Student]:
     logger.info("List students")
-    return student_service.list_students(db)
+    return student_service.list_all(db)
 
 
 @router.post(
     "",
+    name="create_student",
     response_model=Student,
     status_code=status.HTTP_201_CREATED,
     responses=STUDENT_WRITE_RESPONSES,
 )
-def create_student(
-    student: StudentCreate, db: Annotated[Session, Depends(get_db)]
-) -> Student:
+def create(student: StudentCreate, db: Annotated[Session, Depends(get_db)]) -> Student:
     logger.info("Create student")
-    return student_service.add_student(student, db)
+    return student_service.add(student, db)
 
 
-@router.get("/{id}", response_model=Student, responses={404: NOT_FOUND_RESPONSE})
-def get_student(id: StudentId, db: Annotated[Session, Depends(get_db)]) -> Student:
+@router.get(
+    "/{id}",
+    name="get_student",
+    response_model=Student,
+    responses={404: NOT_FOUND_RESPONSE},
+)
+def get(id: StudentId, db: Annotated[Session, Depends(get_db)]) -> Student:
     logger.info("Read student")
-    return student_service.get_student(id, db)
+    return student_service.get(id, db)
 
 
 @router.put(
     "/{id}",
+    name="update_student",
     response_model=Student,
     responses={404: NOT_FOUND_RESPONSE, **STUDENT_WRITE_RESPONSES},
 )
-def update_student(
+def update(
     id: StudentId,
     student: StudentCreate,
     db: Annotated[Session, Depends(get_db)],
 ) -> Student:
     logger.info("Update student")
-    return student_service.update_student(id, student, db)
+    return student_service.update(id, student, db)
 
 
 @router.delete(
     "/{id}",
+    name="delete_student",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
     responses={404: NOT_FOUND_RESPONSE},
 )
-def delete_student(id: StudentId, db: Annotated[Session, Depends(get_db)]) -> None:
+def delete(id: StudentId, db: Annotated[Session, Depends(get_db)]) -> None:
     logger.info("Delete student")
-    student_service.delete_student(id, db)
+    student_service.delete(id, db)

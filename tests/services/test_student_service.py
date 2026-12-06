@@ -15,8 +15,8 @@ def student(db_session: Session, college: Colleges) -> Students:
     return student
 
 
-def test_add_student_resolves_college_code(db_session: Session, college: Colleges):
-    record = student_service.add_student(
+def test_add_resolves_college_code(db_session: Session, college: Colleges):
+    record = student_service.add(
         StudentCreate(name="Ada", subjects=["Math"], college_code=college.code),
         db_session,
     )
@@ -28,45 +28,43 @@ def test_add_student_resolves_college_code(db_session: Session, college: College
     assert saved.college_id == college.id
 
 
-def test_add_student_rejects_unknown_college_code(db_session: Session):
+def test_add_rejects_unknown_college_code(db_session: Session):
     with pytest.raises(UnknownCollegeCodeError):
-        student_service.add_student(
+        student_service.add(
             StudentCreate(name="Ada", college_code="UNKNOWN"), db_session
         )
 
 
-def test_list_students_returns_empty_list_when_none_exist(db_session: Session):
-    assert student_service.list_students(db_session) == []
+def test_list_all_returns_empty_list_when_none_exist(db_session: Session):
+    assert student_service.list_all(db_session) == []
 
 
-def test_list_students_includes_college_codes(db_session: Session, student: Students):
-    assert student_service.list_students(db_session) == [
+def test_list_all_includes_college_codes(db_session: Session, student: Students):
+    assert student_service.list_all(db_session) == [
         Student(id=student.id, name="Ada", subjects=["Math"], college_code="ENG")
     ]
 
 
-def test_get_student_returns_record_with_college_code(
-    db_session: Session, student: Students
-):
-    record = student_service.get_student(student.id, db_session)
+def test_get_returns_record_with_college_code(db_session: Session, student: Students):
+    record = student_service.get(student.id, db_session)
 
     assert record == Student(
         id=student.id, name="Ada", subjects=["Math"], college_code="ENG"
     )
 
 
-def test_get_student_rejects_unknown_id(db_session: Session):
+def test_get_rejects_unknown_id(db_session: Session):
     with pytest.raises(RecordNotFoundError):
-        student_service.get_student(1, db_session)
+        student_service.get(1, db_session)
 
 
-def test_update_student_persists_changes(db_session: Session, student: Students):
+def test_update_persists_changes(db_session: Session, student: Students):
     next_college = Colleges(name="Science", code="SCI")
     db_session.add(next_college)
     db_session.commit()
     student_id = student.id
 
-    record = student_service.update_student(
+    record = student_service.update(
         student_id,
         StudentCreate(name="Sam", subjects=["Biology"], college_code="SCI"),
         db_session,
@@ -80,18 +78,18 @@ def test_update_student_persists_changes(db_session: Session, student: Students)
     assert record.college_code == "SCI"
 
 
-def test_update_student_rejects_unknown_id(db_session: Session, college: Colleges):
+def test_update_rejects_unknown_id(db_session: Session, college: Colleges):
     with pytest.raises(RecordNotFoundError):
-        student_service.update_student(
+        student_service.update(
             1, StudentCreate(name="Ada", college_code=college.code), db_session
         )
 
 
-def test_update_student_rejects_unknown_college_without_changing_student(
+def test_update_rejects_unknown_college_without_changing_record(
     db_session: Session, student: Students
 ):
     with pytest.raises(UnknownCollegeCodeError):
-        student_service.update_student(
+        student_service.update(
             student.id, StudentCreate(name="Sam", college_code="UNKNOWN"), db_session
         )
 
@@ -99,16 +97,16 @@ def test_update_student_rejects_unknown_college_without_changing_student(
     assert student.subjects == ["Math"]
 
 
-def test_delete_student_removes_only_student(db_session: Session, student: Students):
+def test_delete_preserves_college(db_session: Session, student: Students):
     student_id = student.id
     college_id = student.college_id
 
-    student_service.delete_student(student_id, db_session)
+    student_service.delete(student_id, db_session)
 
     assert db_session.get(Students, student_id) is None
     assert db_session.get(Colleges, college_id) is not None
 
 
-def test_delete_student_rejects_unknown_id(db_session: Session):
+def test_delete_rejects_unknown_id(db_session: Session):
     with pytest.raises(RecordNotFoundError):
-        student_service.delete_student(1, db_session)
+        student_service.delete(1, db_session)

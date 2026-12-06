@@ -8,8 +8,8 @@ from services import colleges as college_service
 from services.exceptions import RecordNotFoundError
 
 
-def test_add_college_persists_unique_code(db_session: Session):
-    record = college_service.add_college(
+def test_add_persists_unique_code(db_session: Session):
+    record = college_service.add(
         CollegeCreate(name="Engineering", code="ENG"), db_session
     )
 
@@ -19,71 +19,65 @@ def test_add_college_persists_unique_code(db_session: Session):
     assert saved.code == "ENG"
 
 
-def test_add_college_rejects_duplicate_code(db_session: Session, college: Colleges):
+def test_add_rejects_duplicate_code(db_session: Session, college: Colleges):
     with pytest.raises(DuplicateError):
-        college_service.add_college(
-            CollegeCreate(name="Other", code=college.code), db_session
-        )
+        college_service.add(CollegeCreate(name="Other", code=college.code), db_session)
 
 
-def test_list_colleges_returns_full_records_in_name_order(
+def test_list_all_returns_full_records_in_name_order(
     db_session: Session, college: Colleges
 ):
     arts = Colleges(name="Arts", code="ART")
     db_session.add(arts)
     db_session.commit()
 
-    assert college_service.list_colleges(db_session) == [
+    assert college_service.list_all(db_session) == [
         College(id=arts.id, name="Arts", code="ART"),
         College(id=college.id, name=college.name, code=college.code),
     ]
 
 
-def test_get_college_finds_by_code(db_session: Session, college: Colleges):
-    assert college_service.get_college("ENG", db_session) == College(
+def test_get_finds_by_code(db_session: Session, college: Colleges):
+    assert college_service.get("ENG", db_session) == College(
         id=college.id, name="Engineering", code="ENG"
     )
 
 
-def test_get_college_rejects_unknown_code(db_session: Session):
+def test_get_rejects_unknown_code(db_session: Session):
     with pytest.raises(RecordNotFoundError):
-        college_service.get_college("UNKNOWN", db_session)
+        college_service.get("UNKNOWN", db_session)
 
 
-def test_update_college_changes_name_without_changing_code(
+def test_update_changes_name_without_changing_code(
     db_session: Session, college: Colleges
 ):
     college_id = college.id
 
-    record = college_service.update_college(
-        "ENG", CollegeUpdate(name="New name"), db_session
-    )
+    record = college_service.update("ENG", CollegeUpdate(name="New name"), db_session)
 
     assert record == College(id=college_id, name="New name", code="ENG")
-    assert college_service.get_college("ENG", db_session) == record
+    assert college_service.get("ENG", db_session) == record
 
 
-def test_update_college_rejects_unknown_code(db_session: Session):
+def test_update_rejects_unknown_code(db_session: Session):
     with pytest.raises(RecordNotFoundError):
-        college_service.update_college(
-            "UNKNOWN", CollegeUpdate(name="New name"), db_session
-        )
+        college_service.update("UNKNOWN", CollegeUpdate(name="New name"), db_session)
 
 
-def test_delete_college_removes_unused_college(db_session: Session, college: Colleges):
+def test_delete_removes_unused_record(db_session: Session, college: Colleges):
     college_id = college.id
 
-    college_service.delete_college("ENG", db_session)
+    college_service.delete("ENG", db_session)
 
     assert db_session.get(Colleges, college_id) is None
 
 
-def test_delete_college_rejects_unknown_code(db_session: Session):
+def test_delete_rejects_unknown_code(db_session: Session):
     with pytest.raises(RecordNotFoundError):
-        college_service.delete_college("UNKNOWN", db_session)
+        college_service.delete("UNKNOWN", db_session)
 
 
-def test_delete_college_with_students_preserves_both_records(
+def test_delete_with_students_preserves_both_records(
     db_session: Session, college: Colleges
 ):
     college_id = college.id
@@ -93,7 +87,7 @@ def test_delete_college_with_students_preserves_both_records(
     student_id = student.id
 
     with pytest.raises(ForeignKeyError):
-        college_service.delete_college("ENG", db_session)
+        college_service.delete("ENG", db_session)
 
     assert db_session.get(Colleges, college_id) is not None
     saved = db_session.get(Students, student_id)

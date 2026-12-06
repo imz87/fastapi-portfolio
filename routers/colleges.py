@@ -17,41 +17,51 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/colleges", tags=["colleges"])
 
 
-@router.get("", response_model=list[College])
-def list_colleges(db: Annotated[Session, Depends(get_db)]) -> list[College]:
+@router.get("", name="list_colleges", response_model=list[College])
+def list_all(db: Annotated[Session, Depends(get_db)]) -> list[College]:
     logger.info("List colleges")
-    return college_service.list_colleges(db)
+    return college_service.list_all(db)
 
 
 @router.post(
     "",
+    name="create_college",
     response_model=College,
     status_code=status.HTTP_201_CREATED,
     responses={409: DUPLICATE_RECORD_RESPONSE},
 )
-def create_college(
-    college: CollegeCreate, db: Annotated[Session, Depends(get_db)]
-) -> College:
+def create(college: CollegeCreate, db: Annotated[Session, Depends(get_db)]) -> College:
     logger.info("Create college")
-    return college_service.add_college(college, db)
+    return college_service.add(college, db)
 
 
-@router.get("/{code}", response_model=College, responses={404: NOT_FOUND_RESPONSE})
-def get_college(code: str, db: Annotated[Session, Depends(get_db)]) -> College:
+@router.get(
+    "/{code}",
+    name="get_college",
+    response_model=College,
+    responses={404: NOT_FOUND_RESPONSE},
+)
+def get(code: str, db: Annotated[Session, Depends(get_db)]) -> College:
     logger.info("Read college")
-    return college_service.get_college(code, db)
+    return college_service.get(code, db)
 
 
-@router.put("/{code}", response_model=College, responses={404: NOT_FOUND_RESPONSE})
-def update_college(
+@router.put(
+    "/{code}",
+    name="update_college",
+    response_model=College,
+    responses={404: NOT_FOUND_RESPONSE},
+)
+def update(
     code: str, college: CollegeUpdate, db: Annotated[Session, Depends(get_db)]
 ) -> College:
     logger.info("Update college")
-    return college_service.update_college(code, college, db)
+    return college_service.update(code, college, db)
 
 
 @router.delete(
     "/{code}",
+    name="delete_college",
     status_code=status.HTTP_204_NO_CONTENT,
     response_class=Response,
     responses={
@@ -62,6 +72,6 @@ def update_college(
         },
     },
 )
-def delete_college(code: str, db: Annotated[Session, Depends(get_db)]) -> None:
+def delete(code: str, db: Annotated[Session, Depends(get_db)]) -> None:
     logger.info("Delete college")
-    college_service.delete_college(code, db)
+    college_service.delete(code, db)

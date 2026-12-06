@@ -13,11 +13,11 @@ def student() -> Student:
     return Student(id=1, name="Ada", subjects=["Math"], college_code="ENG")
 
 
-def test_create_student(client: TestClient, session: Session, student: Student):
+def test_create(client: TestClient, session: Session, student: Student):
     payload = student.model_dump(exclude={"id"})
 
     with patch.object(
-        student_service, "add_student", autospec=True, return_value=student
+        student_service, "add", autospec=True, return_value=student
     ) as add:
         response = client.post("/students", json=payload)
 
@@ -26,20 +26,20 @@ def test_create_student(client: TestClient, session: Session, student: Student):
     add.assert_called_once_with(StudentCreate.model_validate(payload), session)
 
 
-def test_list_students(client: TestClient, session: Session, student: Student):
+def test_list_all(client: TestClient, session: Session, student: Student):
     with patch.object(
-        student_service, "list_students", autospec=True, return_value=[student]
-    ) as list_students:
+        student_service, "list_all", autospec=True, return_value=[student]
+    ) as list_all:
         response = client.get("/students")
 
     assert response.status_code == 200
     assert response.json() == [student.model_dump()]
-    list_students.assert_called_once_with(session)
+    list_all.assert_called_once_with(session)
 
 
-def test_get_student(client: TestClient, session: Session, student: Student):
+def test_get(client: TestClient, session: Session, student: Student):
     with patch.object(
-        student_service, "get_student", autospec=True, return_value=student
+        student_service, "get", autospec=True, return_value=student
     ) as get:
         response = client.get(f"/students/{student.id}")
 
@@ -48,12 +48,12 @@ def test_get_student(client: TestClient, session: Session, student: Student):
     get.assert_called_once_with(student.id, session)
 
 
-def test_update_student(client: TestClient, session: Session, student: Student):
+def test_update(client: TestClient, session: Session, student: Student):
     updated = student.model_copy(update={"college_code": "SCI"})
     payload = updated.model_dump(exclude={"id"})
 
     with patch.object(
-        student_service, "update_student", autospec=True, return_value=updated
+        student_service, "update", autospec=True, return_value=updated
     ) as update:
         response = client.put(f"/students/{student.id}", json=payload)
 
@@ -64,9 +64,9 @@ def test_update_student(client: TestClient, session: Session, student: Student):
     )
 
 
-def test_delete_student(client: TestClient, session: Session):
+def test_delete(client: TestClient, session: Session):
     with patch.object(
-        student_service, "delete_student", autospec=True, return_value=None
+        student_service, "delete", autospec=True, return_value=None
     ) as delete:
         response = client.delete("/students/1")
 

@@ -1,7 +1,7 @@
 from sqlalchemy import Select, select
 from sqlalchemy.orm import Session
 
-from db import delete, insert, update
+import db as persistence
 from models import Colleges, Students
 from schemas.students import Student, StudentCreate
 from services.exceptions import RecordNotFoundError, UnknownCollegeCodeError
@@ -27,14 +27,14 @@ def _students_with_college_code() -> Select[tuple[Students, str]]:
     return select(Students, Colleges.code).join(Colleges)
 
 
-def _get_student_for_write(id: int, db: Session) -> Students:
+def _get_for_write(id: int, db: Session) -> Students:
     student = db.get(Students, id)
     if student is None:
         raise RecordNotFoundError
     return student
 
 
-def add_student(student: StudentCreate, db: Session) -> Student:
+def add(student: StudentCreate, db: Session) -> Student:
     college_id = _resolve_college_id(student.college_code, db)
 
     record = Students(
@@ -42,16 +42,16 @@ def add_student(student: StudentCreate, db: Session) -> Student:
         subjects=student.subjects,
         college_id=college_id,
     )
-    insert(db, record)
+    persistence.insert(db, record)
     return _student_record(record, student.college_code)
 
 
-def list_students(db: Session) -> list[Student]:
+def list_all(db: Session) -> list[Student]:
     rows = db.execute(_students_with_college_code().order_by(Students.id))
     return [_student_record(student, code) for student, code in rows]
 
 
-def get_student(id: int, db: Session) -> Student:
+def get(id: int, db: Session) -> Student:
     row = db.execute(
         _students_with_college_code().where(Students.id == id)
     ).one_or_none()
@@ -61,15 +61,15 @@ def get_student(id: int, db: Session) -> Student:
     return _student_record(student, college_code)
 
 
-def update_student(id: int, student: StudentCreate, db: Session) -> Student:
-    record = _get_student_for_write(id, db)
+def update(id: int, student: StudentCreate, db: Session) -> Student:
+    record = _get_for_write(id, db)
     college_id = _resolve_college_id(student.college_code, db)
     record.name = student.name
     record.subjects = student.subjects
     record.college_id = college_id
-    update(db, record)
+    persistence.update(db, record)
     return _student_record(record, student.college_code)
 
 
-def delete_student(id: int, db: Session) -> None:
-    delete(db, _get_student_for_write(id, db))
+def delete(id: int, db: Session) -> None:
+    persistence.delete(db, _get_for_write(id, db))
