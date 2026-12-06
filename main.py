@@ -2,9 +2,8 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request, status
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 
 import db
 import models
@@ -16,7 +15,6 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s][%(name)s] %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S %z",
 )
-logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -26,24 +24,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(lifespan=lifespan)
-
-
-@app.exception_handler(db.DuplicateError)
-async def handle_duplicate_error(
-    request: Request, _exc: db.DuplicateError
-) -> JSONResponse:
-    logger.info("Rejected %s request: duplicate record", request.method)
-    problem = ProblemDetails(
-        type="/problems/duplicate-record",
-        title="Duplicate record",
-        status=status.HTTP_409_CONFLICT,
-        detail="A record with the same unique value already exists.",
-    )
-    return JSONResponse(
-        status_code=problem.status,
-        content=problem.model_dump(),
-        media_type=PROBLEM_JSON_MEDIA_TYPE,
-    )
+register_exception_handlers(app)
 
 
 origins = [
