@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi import Path, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from apimodel import Student, Customer, Book, data
+from routers.apimodel import Student, Customer, Book, data
 
 app = FastAPI()
 
