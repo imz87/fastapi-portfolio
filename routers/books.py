@@ -1,10 +1,10 @@
 import logging
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 import services
-from db import get_db
+from db import DuplicateError, get_db
 from schemas import Book
 
 logger = logging.getLogger(__name__)
@@ -20,7 +20,18 @@ def add_book(book: Book):
     return data
 
 
-@router.post("/add_new", response_model=Book)
+@router.post(
+    "/add_new",
+    response_model=Book,
+    responses={409: {"description": "Book ID or title already exists"}},
+)
 def add_book_to_db(b1: Book, db: Session = Depends(get_db)):
     logger.info("Received POST /add_new")
-    return services.add_book(b1, db)
+    try:
+        return services.add_book(b1, db)
+    except DuplicateError as exc:
+        logger.info("Rejected POST /add_new: duplicate book ID or title")
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="A book with this ID or title already exists.",
+        ) from exc
