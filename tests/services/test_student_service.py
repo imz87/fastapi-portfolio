@@ -2,9 +2,13 @@ import pytest
 from sqlalchemy.orm import Session
 
 from models import Colleges, Students
-from schemas.students import Student, StudentCreate
+from schemas.students import Student, StudentCreate, StudentUpdate
 from services import students as student_service
-from services.exceptions import RecordNotFoundError, UnknownCollegeCodeError
+from services.exceptions import (
+    RecordNotFoundError,
+    UnknownCollegeCodeError,
+    UnknownCollegeIdError,
+)
 
 
 @pytest.fixture
@@ -15,9 +19,9 @@ def student(db_session: Session, college: Colleges) -> Students:
     return student
 
 
-def test_add_resolves_college_code(db_session: Session, college: Colleges):
+def test_add_links_college_by_id(db_session: Session, college: Colleges):
     record = student_service.add(
-        StudentCreate(name="Ada", subjects=["Math"], college_code=college.code),
+        StudentCreate(name="Ada", subjects=["Math"], college_id=college.id),
         db_session,
     )
 
@@ -26,13 +30,12 @@ def test_add_resolves_college_code(db_session: Session, college: Colleges):
     assert saved.name == "Ada"
     assert saved.subjects == ["Math"]
     assert saved.college_id == college.id
+    assert record.college_code == college.code
 
 
-def test_add_rejects_unknown_college_code(db_session: Session):
-    with pytest.raises(UnknownCollegeCodeError):
-        student_service.add(
-            StudentCreate(name="Ada", college_code="UNKNOWN"), db_session
-        )
+def test_add_rejects_unknown_college_id(db_session: Session):
+    with pytest.raises(UnknownCollegeIdError):
+        student_service.add(StudentCreate(name="Ada", college_id=1), db_session)
 
 
 def test_list_all_returns_empty_list_when_none_exist(db_session: Session):
@@ -66,7 +69,7 @@ def test_update_persists_changes(db_session: Session, student: Students):
 
     record = student_service.update(
         student_id,
-        StudentCreate(name="Sam", subjects=["Biology"], college_code="SCI"),
+        StudentUpdate(name="Sam", subjects=["Biology"], college_code="SCI"),
         db_session,
     )
 
@@ -81,7 +84,7 @@ def test_update_persists_changes(db_session: Session, student: Students):
 def test_update_rejects_unknown_id(db_session: Session, college: Colleges):
     with pytest.raises(RecordNotFoundError):
         student_service.update(
-            1, StudentCreate(name="Ada", college_code=college.code), db_session
+            1, StudentUpdate(name="Ada", college_code=college.code), db_session
         )
 
 
@@ -90,7 +93,7 @@ def test_update_rejects_unknown_college_without_changing_record(
 ):
     with pytest.raises(UnknownCollegeCodeError):
         student_service.update(
-            student.id, StudentCreate(name="Sam", college_code="UNKNOWN"), db_session
+            student.id, StudentUpdate(name="Sam", college_code="UNKNOWN"), db_session
         )
 
     assert student.name == "Ada"

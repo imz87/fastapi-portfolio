@@ -3,8 +3,12 @@ from sqlalchemy.orm import Session
 
 import db as persistence
 from models import Colleges, Students
-from schemas.students import Student, StudentCreate
-from services.exceptions import RecordNotFoundError, UnknownCollegeCodeError
+from schemas.students import Student, StudentCreate, StudentUpdate
+from services.exceptions import (
+    RecordNotFoundError,
+    UnknownCollegeCodeError,
+    UnknownCollegeIdError,
+)
 
 
 def _resolve_college_id(code: str, db: Session) -> int:
@@ -35,15 +39,19 @@ def _get_for_write(id: int, db: Session) -> Students:
 
 
 def add(student: StudentCreate, db: Session) -> Student:
-    college_id = _resolve_college_id(student.college_code, db)
+    college_code = db.scalar(
+        select(Colleges.code).where(Colleges.id == student.college_id)
+    )
+    if college_code is None:
+        raise UnknownCollegeIdError
 
     record = Students(
         name=student.name,
         subjects=student.subjects,
-        college_id=college_id,
+        college_id=student.college_id,
     )
     persistence.insert(db, record)
-    return _student_record(record, student.college_code)
+    return _student_record(record, college_code)
 
 
 def list_all(db: Session) -> list[Student]:
@@ -61,7 +69,7 @@ def get(id: int, db: Session) -> Student:
     return _student_record(student, college_code)
 
 
-def update(id: int, student: StudentCreate, db: Session) -> Student:
+def update(id: int, student: StudentUpdate, db: Session) -> Student:
     record = _get_for_write(id, db)
     college_id = _resolve_college_id(student.college_code, db)
     record.name = student.name

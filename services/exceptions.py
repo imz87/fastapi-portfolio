@@ -13,6 +13,10 @@ class UnknownCollegeCodeError(Exception):
     """No college matches the submitted code."""
 
 
+class UnknownCollegeIdError(Exception):
+    """No college matches the submitted ID."""
+
+
 class RecordNotFoundError(Exception):
     """The requested record does not exist."""
 
@@ -63,6 +67,20 @@ async def handle_unknown_college_code(
             title="Unknown college code",
             status=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="No college matches college_code. Use GET /colleges to find a valid code.",
+        )
+    )
+
+
+async def handle_unknown_college_id(
+    request: Request, _exc: UnknownCollegeIdError
+) -> JSONResponse:
+    logger.info("Rejected %s request: unknown college ID", request.method)
+    return _problem_response(
+        ProblemDetails(
+            type="/problems/unknown-college-id",
+            title="Unknown college ID",
+            status=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="No college matches college_id. Use GET /colleges to find a valid ID.",
         )
     )
 

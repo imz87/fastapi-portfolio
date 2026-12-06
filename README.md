@@ -54,7 +54,8 @@ logging enabled.
 | Delete (`204`) | `DELETE /students/{id}` | `DELETE /colleges/{id}` |
 
 Create the college first with `{"name": "Engineering", "code": "ENG"}`.
-Then create a student with `{"name": "Ada", "subjects": ["Math"], "college_code": "ENG"}`.
+Then use the college's returned ID to create a student, for example
+`{"name": "Ada", "subjects": ["Math"], "college_id": 1}`.
 Both create endpoints return a generated `id`. College create, list, detail,
 and update responses all include `id`, `name`, and `code` for each college.
 College codes are unique, case-sensitive, and may contain
@@ -63,12 +64,12 @@ IDs in URLs must be positive integers. Student and college names and
 individual subject entries are trimmed and cannot be blank. Student names have
 a 10-character limit; an empty subjects list is allowed.
 
-Student updates use the same body as creation. To change a student's college,
-submit the new `college_code`; the database stores the internal foreign key.
+Student updates still accept `{"name": "Ada", "subjects": ["Math"], "college_code": "ENG"}`.
+Student responses still include `college_code`.
 College updates accept `{"name": "New name"}` and leave the code unchanged.
 Deleting a college that still has students returns `409` without deleting
-any records. Missing records return `404`, and an unknown `college_code` in a
-student request returns `422`.
+any records. Missing records return `404`. An unknown `college_id` on student
+creation or `college_code` on student update returns `422`.
 
 The old `/add_new` and `/students2/{college}` routes are no longer available.
 Route logs start with the operation and resource, such as `Update student`.

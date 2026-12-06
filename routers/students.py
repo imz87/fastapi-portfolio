@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from db import get_db
 from schemas.errors import NOT_FOUND_RESPONSE, PROBLEM_DETAILS_CONTENT
-from schemas.students import Student, StudentCreate
+from schemas.students import Student, StudentCreate, StudentUpdate
 from services import students as student_service
 
 logger = logging.getLogger(__name__)
@@ -20,7 +20,7 @@ STUDENT_WRITE_RESPONSES = {
         "content": PROBLEM_DETAILS_CONTENT,
     },
     422: {
-        "description": "Invalid request or unknown college code",
+        "description": "Invalid request or unknown college",
         "content": {
             "application/json": {
                 "schema": {"$ref": "#/components/schemas/HTTPValidationError"}
@@ -68,7 +68,7 @@ def get(id: StudentId, db: Annotated[Session, Depends(get_db)]) -> Student:
 )
 def update(
     id: StudentId,
-    student: StudentCreate,
+    student: StudentUpdate,
     db: Annotated[Session, Depends(get_db)],
 ) -> Student:
     logger.info("Update student")

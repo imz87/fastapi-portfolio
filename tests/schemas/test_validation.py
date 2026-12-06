@@ -2,13 +2,13 @@ import pytest
 from pydantic import ValidationError
 
 from schemas.colleges import CollegeCreate, CollegeUpdate
-from schemas.students import StudentCreate
+from schemas.students import StudentCreate, StudentUpdate
 
 
 @pytest.mark.parametrize("name", ["", "   ", "ElevenChars"])
 def test_student_name_must_have_one_to_ten_characters(name: str):
     with pytest.raises(ValidationError) as error:
-        StudentCreate(name=name, college_code="ENG")
+        StudentCreate(name=name, college_id=1)
 
     assert error.value.errors()[0]["loc"] == ("name",)
 
@@ -17,25 +17,33 @@ def test_student_names_and_subjects_are_trimmed():
     student = StudentCreate(
         name="  Alexandria  ",
         subjects=["  Math  "],
-        college_code="Eng-01",
+        college_id=1,
     )
 
     assert student.name == "Alexandria"
     assert student.subjects == ["Math"]
-    assert student.college_code == "Eng-01"
+    assert student.college_id == 1
 
 
 def test_student_rejects_blank_subjects():
     with pytest.raises(ValidationError) as error:
-        StudentCreate(name="Ada", subjects=["   "], college_code="ENG")
+        StudentCreate(name="Ada", subjects=["   "], college_id=1)
 
     assert error.value.errors()[0]["loc"] == ("subjects", 0)
+
+
+@pytest.mark.parametrize("college_id", [0, -1])
+def test_student_create_requires_positive_college_id(college_id: int):
+    with pytest.raises(ValidationError) as error:
+        StudentCreate(name="Ada", college_id=college_id)
+
+    assert error.value.errors()[0]["loc"] == ("college_id",)
 
 
 @pytest.mark.parametrize("code", ["", "ENG/1", "ENG 1", "_ENG"])
 def test_student_and_college_inputs_use_the_same_code_format(code: str):
     with pytest.raises(ValidationError) as student_error:
-        StudentCreate(name="Ada", college_code=code)
+        StudentUpdate(name="Ada", college_code=code)
     with pytest.raises(ValidationError) as college_error:
         CollegeCreate(name="Engineering", code=code)
 
