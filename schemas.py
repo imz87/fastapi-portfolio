@@ -1,6 +1,3 @@
-from typing import List
-from typing import Tuple
-
 from pydantic import BaseModel, ConfigDict, Field
 
 PROBLEM_JSON_MEDIA_TYPE = "application/problem+json"
@@ -24,7 +21,7 @@ DUPLICATE_RECORD_RESPONSE = {
 class Student(BaseModel):
     id: int
     name: str = Field(None, title="The description of the item", max_length=10)
-    subjects: List[str] = []
+    subjects: list[str] = []
 
 
 class StudentCreate(BaseModel):
@@ -50,24 +47,6 @@ class CollegeCreate(CollegeOption):
 
 class College(CollegeOption):
     id: int
-
-
-class Supplier(BaseModel):
-    supplierID: int
-    supplierName: str
-
-
-class Product(BaseModel):
-    productID: int
-    prodname: str
-    price: int
-    supp: Supplier
-
-
-class Customer(BaseModel):
-    custID: int
-    custname: str
-    prod: Tuple[Product]
 
 
 class Book(BaseModel):
