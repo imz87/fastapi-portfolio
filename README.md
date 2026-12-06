@@ -12,7 +12,7 @@ Start the development server:
 
 ```sh
 source .venv/bin/activate
-python -m uvicorn main:app --reload
+APP_ENV=development python -m uvicorn main:app --reload
 ```
 
 Open <http://127.0.0.1:8000/> for the API response or
@@ -20,12 +20,16 @@ Open <http://127.0.0.1:8000/> for the API response or
 On startup, the app creates the `book`, `student`, and `college` tables in
 the local `bookstore.db` file if they are missing.
 
+`APP_ENV=development` enables SQL statement logging. Bound parameter values
+are hidden. Uvicorn access logs use the same timestamped format as app logs.
+
 ### Run from PyCharm
 
 Open `python/fastapi-ex1` as the PyCharm project and select the `.venv`
 Python interpreter in **Settings → Python Interpreter**. Then choose the
 shared **FastAPI** configuration from the run dropdown and click **Run**.
-It runs the same Uvicorn command as above from the project directory.
+It runs the same Uvicorn command from the project directory with development
+logging enabled.
 
 ## Student and college inserts
 
