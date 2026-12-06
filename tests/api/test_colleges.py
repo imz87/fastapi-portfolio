@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-import services
-from schemas import College, CollegeCreate, CollegeOption, CollegeUpdate
+from schemas.colleges import College, CollegeCreate, CollegeOption, CollegeUpdate
+from services import colleges as college_service
 
 
 @pytest.fixture
@@ -17,7 +17,7 @@ def test_create_college(client: TestClient, session: Session, college: College):
     payload = college.model_dump(exclude={"id"})
 
     with patch.object(
-        services, "add_college", autospec=True, return_value=college
+        college_service, "add_college", autospec=True, return_value=college
     ) as add:
         response = client.post("/colleges", json=payload)
 
@@ -30,7 +30,7 @@ def test_list_colleges(client: TestClient, session: Session):
     option = CollegeOption(name="Engineering", code="ENG")
 
     with patch.object(
-        services, "list_colleges", autospec=True, return_value=[option]
+        college_service, "list_colleges", autospec=True, return_value=[option]
     ) as list_colleges:
         response = client.get("/colleges")
 
@@ -41,7 +41,7 @@ def test_list_colleges(client: TestClient, session: Session):
 
 def test_get_college(client: TestClient, session: Session, college: College):
     with patch.object(
-        services, "get_college", autospec=True, return_value=college
+        college_service, "get_college", autospec=True, return_value=college
     ) as get:
         response = client.get(f"/colleges/{college.code}")
 
@@ -55,7 +55,7 @@ def test_update_college(client: TestClient, session: Session, college: College):
     payload = {"name": updated.name}
 
     with patch.object(
-        services, "update_college", autospec=True, return_value=updated
+        college_service, "update_college", autospec=True, return_value=updated
     ) as update:
         response = client.put(f"/colleges/{college.code}", json=payload)
 
@@ -68,7 +68,7 @@ def test_update_college(client: TestClient, session: Session, college: College):
 
 def test_delete_college(client: TestClient, session: Session):
     with patch.object(
-        services, "delete_college", autospec=True, return_value=None
+        college_service, "delete_college", autospec=True, return_value=None
     ) as delete:
         response = client.delete("/colleges/ENG")
 

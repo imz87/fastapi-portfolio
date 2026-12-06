@@ -1,7 +1,8 @@
 import pytest
 from pydantic import ValidationError
 
-from schemas import CollegeCreate, CollegeUpdate, StudentCreate
+from schemas.colleges import CollegeCreate, CollegeUpdate
+from schemas.students import StudentCreate
 
 
 @pytest.mark.parametrize("name", ["", "   ", "ElevenChars"])

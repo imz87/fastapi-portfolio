@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-import services
-from schemas import StudentCreate, StudentRecord
+from schemas.students import StudentCreate, StudentRecord
+from services import students as student_service
 
 
 @pytest.fixture
@@ -17,7 +17,7 @@ def test_create_student(client: TestClient, session: Session, student: StudentRe
     payload = student.model_dump(exclude={"id"})
 
     with patch.object(
-        services, "add_student", autospec=True, return_value=student
+        student_service, "add_student", autospec=True, return_value=student
     ) as add:
         response = client.post("/students", json=payload)
 
@@ -28,7 +28,7 @@ def test_create_student(client: TestClient, session: Session, student: StudentRe
 
 def test_list_students(client: TestClient, session: Session, student: StudentRecord):
     with patch.object(
-        services, "list_students", autospec=True, return_value=[student]
+        student_service, "list_students", autospec=True, return_value=[student]
     ) as list_students:
         response = client.get("/students")
 
@@ -39,7 +39,7 @@ def test_list_students(client: TestClient, session: Session, student: StudentRec
 
 def test_get_student(client: TestClient, session: Session, student: StudentRecord):
     with patch.object(
-        services, "get_student", autospec=True, return_value=student
+        student_service, "get_student", autospec=True, return_value=student
     ) as get:
         response = client.get(f"/students/{student.id}")
 
@@ -53,7 +53,7 @@ def test_update_student(client: TestClient, session: Session, student: StudentRe
     payload = updated.model_dump(exclude={"id"})
 
     with patch.object(
-        services, "update_student", autospec=True, return_value=updated
+        student_service, "update_student", autospec=True, return_value=updated
     ) as update:
         response = client.put(f"/students/{student.id}", json=payload)
 
@@ -66,7 +66,7 @@ def test_update_student(client: TestClient, session: Session, student: StudentRe
 
 def test_delete_student(client: TestClient, session: Session):
     with patch.object(
-        services, "delete_student", autospec=True, return_value=None
+        student_service, "delete_student", autospec=True, return_value=None
     ) as delete:
         response = client.delete("/students/1")
 

@@ -4,14 +4,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Path, Response, status
 from sqlalchemy.orm import Session
 
-import services
 from db import get_db
-from schemas import (
-    NOT_FOUND_RESPONSE,
-    PROBLEM_DETAILS_CONTENT,
-    StudentCreate,
-    StudentRecord,
-)
+from schemas.errors import NOT_FOUND_RESPONSE, PROBLEM_DETAILS_CONTENT
+from schemas.students import StudentCreate, StudentRecord
+from services import students as student_service
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/students", tags=["students"])
@@ -38,7 +34,7 @@ STUDENT_WRITE_RESPONSES = {
 @router.get("", response_model=list[StudentRecord])
 def list_students(db: Annotated[Session, Depends(get_db)]) -> list[StudentRecord]:
     logger.info("List students")
-    return services.list_students(db)
+    return student_service.list_students(db)
 
 
 @router.post(
@@ -51,7 +47,7 @@ def create_student(
     student: StudentCreate, db: Annotated[Session, Depends(get_db)]
 ) -> StudentRecord:
     logger.info("Create student")
-    return services.add_student(student, db)
+    return student_service.add_student(student, db)
 
 
 @router.get("/{id}", response_model=StudentRecord, responses={404: NOT_FOUND_RESPONSE})
@@ -59,7 +55,7 @@ def get_student(
     id: StudentId, db: Annotated[Session, Depends(get_db)]
 ) -> StudentRecord:
     logger.info("Read student")
-    return services.get_student(id, db)
+    return student_service.get_student(id, db)
 
 
 @router.put(
@@ -73,7 +69,7 @@ def update_student(
     db: Annotated[Session, Depends(get_db)],
 ) -> StudentRecord:
     logger.info("Update student")
-    return services.update_student(id, student, db)
+    return student_service.update_student(id, student, db)
 
 
 @router.delete(
@@ -84,4 +80,4 @@ def update_student(
 )
 def delete_student(id: StudentId, db: Annotated[Session, Depends(get_db)]) -> None:
     logger.info("Delete student")
-    services.delete_student(id, db)
+    student_service.delete_student(id, db)

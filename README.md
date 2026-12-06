@@ -30,6 +30,17 @@ shared **FastAPI** configuration from the run dropdown and click **Run**.
 It runs the same Uvicorn command from the project directory with development
 logging enabled.
 
+## Code layout
+
+- `main.py` wires the app and registers the routers and exception handlers.
+- `routers/`, `services/`, and `schemas/` group HTTP endpoints, business logic,
+  and Pydantic contracts by feature.
+- `infra/` configures logging. `services/exceptions.py` defines service
+  exceptions and converts exceptions into HTTP responses. The app registers
+  the handlers in `main.py`.
+- `db.py` owns database setup and shared persistence helpers; `models.py`
+  defines the SQLAlchemy tables.
+
 ## Student and college API
 
 | Operation | Students | Colleges |

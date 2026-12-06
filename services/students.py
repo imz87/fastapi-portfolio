@@ -3,22 +3,8 @@ from sqlalchemy.orm import Session
 
 from db import delete, insert, update
 from models import Colleges, Students
-from schemas import (
-    College,
-    CollegeCreate,
-    CollegeOption,
-    CollegeUpdate,
-    StudentCreate,
-    StudentRecord,
-)
-
-
-class UnknownCollegeCodeError(Exception):
-    """No college matches the submitted code."""
-
-
-class RecordNotFoundError(Exception):
-    """The requested record does not exist."""
+from schemas.students import StudentCreate, StudentRecord
+from services.exceptions import RecordNotFoundError, UnknownCollegeCodeError
 
 
 def _resolve_college_id(code: str, db: Session) -> int:
@@ -46,13 +32,6 @@ def _get_student_for_write(id: int, db: Session) -> Students:
     if student is None:
         raise RecordNotFoundError
     return student
-
-
-def _get_college(code: str, db: Session) -> Colleges:
-    college = db.scalar(select(Colleges).where(Colleges.code == code))
-    if college is None:
-        raise RecordNotFoundError
-    return college
 
 
 def add_student(student: StudentCreate, db: Session) -> StudentRecord:
@@ -94,29 +73,3 @@ def update_student(id: int, student: StudentCreate, db: Session) -> StudentRecor
 
 def delete_student(id: int, db: Session) -> None:
     delete(db, _get_student_for_write(id, db))
-
-
-def add_college(college: CollegeCreate, db: Session) -> College:
-    record = Colleges(name=college.name, code=college.code)
-    insert(db, record)
-    return College.model_validate(record)
-
-
-def list_colleges(db: Session) -> list[CollegeOption]:
-    records = db.scalars(select(Colleges).order_by(Colleges.name, Colleges.code))
-    return [CollegeOption.model_validate(record) for record in records]
-
-
-def get_college(code: str, db: Session) -> College:
-    return College.model_validate(_get_college(code, db))
-
-
-def update_college(code: str, college: CollegeUpdate, db: Session) -> College:
-    record = _get_college(code, db)
-    record.name = college.name
-    update(db, record)
-    return College.model_validate(record)
-
-
-def delete_college(code: str, db: Session) -> None:
-    delete(db, _get_college(code, db))
