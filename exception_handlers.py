@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 
 from db import DuplicateError, ForeignKeyError
 from schemas import PROBLEM_JSON_MEDIA_TYPE, ProblemDetails
+from services import UnknownCollegeCodeError
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,21 @@ async def handle_foreign_key_error(
     )
 
 
+async def handle_unknown_college_code(
+    request: Request, _exc: UnknownCollegeCodeError
+) -> JSONResponse:
+    logger.info("Rejected %s request: unknown college code", request.method)
+    return _problem_response(
+        ProblemDetails(
+            type="/problems/unknown-college-code",
+            title="Unknown college code",
+            status=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="No college matches college_code. Use GET /colleges to find a valid code.",
+        )
+    )
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(DuplicateError, handle_duplicate_error)
     app.add_exception_handler(ForeignKeyError, handle_foreign_key_error)
+    app.add_exception_handler(UnknownCollegeCodeError, handle_unknown_college_code)

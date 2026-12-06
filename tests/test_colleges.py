@@ -5,20 +5,23 @@ from models import Colleges
 
 
 def test_add_new_college_persists_college(client: TestClient):
-    college = {"id": 1, "name": "Engineering"}
+    college = {"name": "Engineering", "code": "ENG"}
 
     response = client.post("/colleges/add_new", json=college)
 
     assert response.status_code == 200
-    assert response.json() == college
+    college_id = response.json()["id"]
+    assert isinstance(college_id, int)
+    assert response.json() == {**college, "id": college_id}
     with db.session() as session:
-        saved = session.get(Colleges, college["id"])
+        saved = session.get(Colleges, college_id)
         assert saved is not None
         assert saved.name == college["name"]
+        assert saved.code == college["code"]
 
 
-def test_add_new_college_rejects_duplicate_id(client: TestClient):
-    college = {"id": 1, "name": "Engineering"}
+def test_add_new_college_rejects_duplicate_code(client: TestClient):
+    college = {"name": "Engineering", "code": "ENG"}
     assert client.post("/colleges/add_new", json=college).status_code == 200
 
     response = client.post("/colleges/add_new", json={**college, "name": "Science"})
@@ -26,3 +29,13 @@ def test_add_new_college_rejects_duplicate_id(client: TestClient):
     assert response.status_code == 409
     assert response.headers["content-type"] == "application/problem+json"
     assert response.json()["type"] == "/problems/duplicate-record"
+
+
+def test_list_colleges_returns_names_and_codes(client: TestClient):
+    college = {"name": "Engineering", "code": "ENG"}
+    assert client.post("/colleges/add_new", json=college).status_code == 200
+
+    response = client.get("/colleges")
+
+    assert response.status_code == 200
+    assert response.json() == [college]

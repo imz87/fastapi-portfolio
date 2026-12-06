@@ -23,3 +23,4 @@ class Colleges(Base):
     __tablename__ = "college"
     id = Column(Integer, primary_key=True)
     name = Column(String, nullable=False)
+    code = Column(String, nullable=False, unique=True, index=True)

@@ -6,7 +6,14 @@ from sqlalchemy.orm import Session
 
 import services
 from db import get_db
-from schemas import DUPLICATE_RECORD_RESPONSE, Student, StudentRecord
+from schemas import (
+    DUPLICATE_RECORD_RESPONSE,
+    PROBLEM_JSON_MEDIA_TYPE,
+    ProblemDetails,
+    Student,
+    StudentCreate,
+    StudentRecord,
+)
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -31,10 +38,19 @@ async def student_data2(college: str, age: int, student: Student):
     responses={
         409: {
             **DUPLICATE_RECORD_RESPONSE,
-            "description": "Student ID already exists or college does not exist",
-        }
+            "description": "The selected college is no longer available",
+        },
+        422: {
+            "description": "Invalid request or unknown college code",
+            "content": {
+                "application/json": {
+                    "schema": {"$ref": "#/components/schemas/HTTPValidationError"}
+                },
+                PROBLEM_JSON_MEDIA_TYPE: {"schema": ProblemDetails.model_json_schema()},
+            },
+        },
     },
 )
-def add_student_to_db(student: StudentRecord, db: Annotated[Session, Depends(get_db)]):
+def add_student_to_db(student: StudentCreate, db: Annotated[Session, Depends(get_db)]):
     logger.info("Received POST /students/add_new")
     return services.add_student(student, db)

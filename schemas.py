@@ -27,18 +27,29 @@ class Student(BaseModel):
     subjects: List[str] = []
 
 
-class StudentRecord(Student):
-    model_config = ConfigDict(from_attributes=True)
-
+class StudentCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     name: str = Field(max_length=10)
-    college_id: int
+    subjects: list[str] = Field(default_factory=list)
+    college_code: str = Field(min_length=1)
 
 
-class College(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
+class StudentRecord(StudentCreate):
     id: int
+
+
+class CollegeOption(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     name: str = Field(min_length=1)
+    code: str = Field(min_length=1)
+
+
+class CollegeCreate(CollegeOption):
+    model_config = ConfigDict(extra="forbid")
+
+
+class College(CollegeOption):
+    id: int
 
 
 class Supplier(BaseModel):

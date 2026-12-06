@@ -35,12 +35,22 @@ logging enabled.
 
 | Endpoint | Example request body |
 | --- | --- |
-| `POST /students/add_new` | `{"id": 1, "name": "Ada", "subjects": ["Math"]}` |
-| `POST /colleges/add_new` | `{"id": 1, "name": "Engineering"}` |
+| `POST /colleges/add_new` | `{"name": "Engineering", "code": "ENG"}` |
+| `POST /students/add_new` | `{"name": "Ada", "subjects": ["Math"], "college_code": "ENG"}` |
 
-Both endpoints return the saved record. `POST /students/` and
+Create the college first. `GET /colleges` lists names and codes for a picker.
+College codes are unique and case-sensitive. Both inserts return a generated
+`id`, and student inserts keep the college ID as an internal foreign key.
+An unknown college code returns `422` Problem Details. `POST /students/` and
 `POST /students2/{college}` keep their existing behavior and do not write to
 the database.
+
+If you already have a `bookstore.db` from before college codes, stop the server
+and run `python -m migrate_college_codes` once before restarting. The command
+preserves books and upgrades empty legacy college and student tables. If a
+legacy table already has records that need codes or college assignments, the
+command stops without modifying the database; those values need to be backfilled
+explicitly. A fresh database does not need this step.
 
 ## API errors
 
