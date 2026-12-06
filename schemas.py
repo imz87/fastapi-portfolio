@@ -1,8 +1,7 @@
 from typing import List
 from typing import Tuple
 
-from pydantic import BaseModel
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Student(BaseModel):
@@ -30,10 +29,9 @@ class Customer(BaseModel):
 
 
 class Book(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     title: str
     author: str
     publisher: str
-
-    class Config:
-        orm_mode = True
