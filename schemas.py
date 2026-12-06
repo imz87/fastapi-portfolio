@@ -1,6 +1,10 @@
-from pydantic import BaseModel, ConfigDict, Field
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 PROBLEM_JSON_MEDIA_TYPE = "application/problem+json"
+NonBlankText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+CollegeCode = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")]
 
 
 class ProblemDetails(BaseModel):
@@ -26,12 +30,18 @@ NOT_FOUND_RESPONSE = {
 
 class StudentCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
+    name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10)
+    ]
+    subjects: list[NonBlankText] = Field(default_factory=list)
+    college_code: CollegeCode
+
+
+class StudentRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     name: str = Field(max_length=10)
     subjects: list[str] = Field(default_factory=list)
     college_code: str = Field(min_length=1)
-
-
-class StudentRecord(StudentCreate):
     id: int
 
 
@@ -43,12 +53,13 @@ class CollegeOption(BaseModel):
 
 class CollegeCreate(CollegeOption):
     model_config = ConfigDict(extra="forbid")
-    code: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+    name: NonBlankText
+    code: CollegeCode
 
 
 class CollegeUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    name: str = Field(min_length=1)
+    name: NonBlankText
 
 
 class College(CollegeOption):

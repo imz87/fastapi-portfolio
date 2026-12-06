@@ -1,7 +1,7 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Path, Response, status
 from sqlalchemy.orm import Session
 
 import services
@@ -15,6 +15,8 @@ from schemas import (
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/students", tags=["students"])
+
+StudentId = Annotated[int, Path(gt=0)]
 
 STUDENT_WRITE_RESPONSES = {
     409: {
@@ -53,7 +55,9 @@ def create_student(
 
 
 @router.get("/{id}", response_model=StudentRecord, responses={404: NOT_FOUND_RESPONSE})
-def get_student(id: int, db: Annotated[Session, Depends(get_db)]) -> StudentRecord:
+def get_student(
+    id: StudentId, db: Annotated[Session, Depends(get_db)]
+) -> StudentRecord:
     logger.info("Read student")
     return services.get_student(id, db)
 
@@ -64,7 +68,7 @@ def get_student(id: int, db: Annotated[Session, Depends(get_db)]) -> StudentReco
     responses={404: NOT_FOUND_RESPONSE, **STUDENT_WRITE_RESPONSES},
 )
 def update_student(
-    id: int,
+    id: StudentId,
     student: StudentCreate,
     db: Annotated[Session, Depends(get_db)],
 ) -> StudentRecord:
@@ -78,6 +82,6 @@ def update_student(
     response_class=Response,
     responses={404: NOT_FOUND_RESPONSE},
 )
-def delete_student(id: int, db: Annotated[Session, Depends(get_db)]) -> None:
+def delete_student(id: StudentId, db: Annotated[Session, Depends(get_db)]) -> None:
     logger.info("Delete student")
     services.delete_student(id, db)

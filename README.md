@@ -45,6 +45,9 @@ Then create a student with `{"name": "Ada", "subjects": ["Math"], "college_code"
 Both create endpoints return a generated `id`. `GET /colleges` lists names and
 codes for a picker. College codes are unique, case-sensitive, and may contain
 letters, digits, underscores, and hyphens, starting with a letter or digit.
+Student IDs in URLs must be positive integers. Student and college names and
+individual subject entries are trimmed and cannot be blank. Student names have
+a 10-character limit; an empty subjects list is allowed.
 
 Student updates use the same body as creation. To change a student's college,
 submit the new `college_code`; the database stores the internal foreign key.
@@ -87,6 +90,8 @@ python -m pytest
 
 - `tests/api/`: Use FastAPI's `TestClient` and mock the service layer. Keep one
   test per HTTP method and path; assert the response and the service call.
+- `tests/schemas/`: Exercise request validation directly, including invalid
+  fields and normalization.
 - `tests/services/`: Call services directly with isolated SQLite databases.
   Cover successful operations, missing records, and database conflicts.
 - `tests/persistence/`: Test low-level database helpers such as error translation
