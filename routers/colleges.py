@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
 from db import get_db
-from schemas.colleges import CollegeCreate, CollegeRead, CollegeUpdate
+from schemas.colleges import College, CollegeCreate, CollegeUpdate
 from schemas.errors import (
     DUPLICATE_RECORD_RESPONSE,
     NOT_FOUND_RESPONSE,
@@ -17,35 +17,35 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/colleges", tags=["colleges"])
 
 
-@router.get("", response_model=list[CollegeRead])
-def list_colleges(db: Annotated[Session, Depends(get_db)]) -> list[CollegeRead]:
+@router.get("", response_model=list[College])
+def list_colleges(db: Annotated[Session, Depends(get_db)]) -> list[College]:
     logger.info("List colleges")
     return college_service.list_colleges(db)
 
 
 @router.post(
     "",
-    response_model=CollegeRead,
+    response_model=College,
     status_code=status.HTTP_201_CREATED,
     responses={409: DUPLICATE_RECORD_RESPONSE},
 )
 def create_college(
     college: CollegeCreate, db: Annotated[Session, Depends(get_db)]
-) -> CollegeRead:
+) -> College:
     logger.info("Create college")
     return college_service.add_college(college, db)
 
 
-@router.get("/{code}", response_model=CollegeRead, responses={404: NOT_FOUND_RESPONSE})
-def get_college(code: str, db: Annotated[Session, Depends(get_db)]) -> CollegeRead:
+@router.get("/{code}", response_model=College, responses={404: NOT_FOUND_RESPONSE})
+def get_college(code: str, db: Annotated[Session, Depends(get_db)]) -> College:
     logger.info("Read college")
     return college_service.get_college(code, db)
 
 
-@router.put("/{code}", response_model=CollegeRead, responses={404: NOT_FOUND_RESPONSE})
+@router.put("/{code}", response_model=College, responses={404: NOT_FOUND_RESPONSE})
 def update_college(
     code: str, college: CollegeUpdate, db: Annotated[Session, Depends(get_db)]
-) -> CollegeRead:
+) -> College:
     logger.info("Update college")
     return college_service.update_college(code, college, db)
 

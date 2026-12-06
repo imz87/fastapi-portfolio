@@ -16,7 +16,7 @@ class StudentCreate(BaseModel):
     college_code: Annotated[str, StringConstraints(pattern=COLLEGE_CODE_PATTERN)]
 
 
-class StudentRead(BaseModel):
+class Student(BaseModel):
     model_config = ConfigDict(extra="forbid")
     name: str = Field(max_length=10)
     subjects: list[str] = Field(default_factory=list)

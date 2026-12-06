@@ -4,16 +4,16 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from schemas.colleges import CollegeCreate, CollegeRead, CollegeUpdate
+from schemas.colleges import College, CollegeCreate, CollegeUpdate
 from services import colleges as college_service
 
 
 @pytest.fixture
-def college() -> CollegeRead:
-    return CollegeRead(id=1, name="Engineering", code="ENG")
+def college() -> College:
+    return College(id=1, name="Engineering", code="ENG")
 
 
-def test_create_college(client: TestClient, session: Session, college: CollegeRead):
+def test_create_college(client: TestClient, session: Session, college: College):
     payload = college.model_dump(exclude={"id"})
 
     with patch.object(
@@ -26,7 +26,7 @@ def test_create_college(client: TestClient, session: Session, college: CollegeRe
     add.assert_called_once_with(CollegeCreate.model_validate(payload), session)
 
 
-def test_list_colleges(client: TestClient, session: Session, college: CollegeRead):
+def test_list_colleges(client: TestClient, session: Session, college: College):
     with patch.object(
         college_service, "list_colleges", autospec=True, return_value=[college]
     ) as list_colleges:
@@ -37,7 +37,7 @@ def test_list_colleges(client: TestClient, session: Session, college: CollegeRea
     list_colleges.assert_called_once_with(session)
 
 
-def test_get_college(client: TestClient, session: Session, college: CollegeRead):
+def test_get_college(client: TestClient, session: Session, college: College):
     with patch.object(
         college_service, "get_college", autospec=True, return_value=college
     ) as get:
@@ -48,7 +48,7 @@ def test_get_college(client: TestClient, session: Session, college: CollegeRead)
     get.assert_called_once_with(college.code, session)
 
 
-def test_update_college(client: TestClient, session: Session, college: CollegeRead):
+def test_update_college(client: TestClient, session: Session, college: College):
     updated = college.model_copy(update={"name": "School of Engineering"})
     payload = {"name": updated.name}
 

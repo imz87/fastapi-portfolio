@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from db import DuplicateError, ForeignKeyError
 from models import Colleges, Students
-from schemas.colleges import CollegeCreate, CollegeRead, CollegeUpdate
+from schemas.colleges import College, CollegeCreate, CollegeUpdate
 from services import colleges as college_service
 from services.exceptions import RecordNotFoundError
 
@@ -34,13 +34,13 @@ def test_list_colleges_returns_full_records_in_name_order(
     db_session.commit()
 
     assert college_service.list_colleges(db_session) == [
-        CollegeRead(id=arts.id, name="Arts", code="ART"),
-        CollegeRead(id=college.id, name=college.name, code=college.code),
+        College(id=arts.id, name="Arts", code="ART"),
+        College(id=college.id, name=college.name, code=college.code),
     ]
 
 
 def test_get_college_finds_by_code(db_session: Session, college: Colleges):
-    assert college_service.get_college("ENG", db_session) == CollegeRead(
+    assert college_service.get_college("ENG", db_session) == College(
         id=college.id, name="Engineering", code="ENG"
     )
 
@@ -59,7 +59,7 @@ def test_update_college_changes_name_without_changing_code(
         "ENG", CollegeUpdate(name="New name"), db_session
     )
 
-    assert record == CollegeRead(id=college_id, name="New name", code="ENG")
+    assert record == College(id=college_id, name="New name", code="ENG")
     assert college_service.get_college("ENG", db_session) == record
 
 

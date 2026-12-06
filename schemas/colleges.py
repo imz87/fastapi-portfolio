@@ -16,7 +16,7 @@ class CollegeUpdate(BaseModel):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
-class CollegeRead(BaseModel):
+class College(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     name: str = Field(min_length=1)
     code: str = Field(min_length=1)

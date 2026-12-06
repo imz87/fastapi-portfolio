@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from db import get_db
 from schemas.errors import NOT_FOUND_RESPONSE, PROBLEM_DETAILS_CONTENT
-from schemas.students import StudentCreate, StudentRead
+from schemas.students import Student, StudentCreate
 from services import students as student_service
 
 logger = logging.getLogger(__name__)
@@ -31,41 +31,41 @@ STUDENT_WRITE_RESPONSES = {
 }
 
 
-@router.get("", response_model=list[StudentRead])
-def list_students(db: Annotated[Session, Depends(get_db)]) -> list[StudentRead]:
+@router.get("", response_model=list[Student])
+def list_students(db: Annotated[Session, Depends(get_db)]) -> list[Student]:
     logger.info("List students")
     return student_service.list_students(db)
 
 
 @router.post(
     "",
-    response_model=StudentRead,
+    response_model=Student,
     status_code=status.HTTP_201_CREATED,
     responses=STUDENT_WRITE_RESPONSES,
 )
 def create_student(
     student: StudentCreate, db: Annotated[Session, Depends(get_db)]
-) -> StudentRead:
+) -> Student:
     logger.info("Create student")
     return student_service.add_student(student, db)
 
 
-@router.get("/{id}", response_model=StudentRead, responses={404: NOT_FOUND_RESPONSE})
-def get_student(id: StudentId, db: Annotated[Session, Depends(get_db)]) -> StudentRead:
+@router.get("/{id}", response_model=Student, responses={404: NOT_FOUND_RESPONSE})
+def get_student(id: StudentId, db: Annotated[Session, Depends(get_db)]) -> Student:
     logger.info("Read student")
     return student_service.get_student(id, db)
 
 
 @router.put(
     "/{id}",
-    response_model=StudentRead,
+    response_model=Student,
     responses={404: NOT_FOUND_RESPONSE, **STUDENT_WRITE_RESPONSES},
 )
 def update_student(
     id: StudentId,
     student: StudentCreate,
     db: Annotated[Session, Depends(get_db)],
-) -> StudentRead:
+) -> Student:
     logger.info("Update student")
     return student_service.update_student(id, student, db)
 

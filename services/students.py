@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from db import delete, insert, update
 from models import Colleges, Students
-from schemas.students import StudentCreate, StudentRead
+from schemas.students import Student, StudentCreate
 from services.exceptions import RecordNotFoundError, UnknownCollegeCodeError
 
 
@@ -14,8 +14,8 @@ def _resolve_college_id(code: str, db: Session) -> int:
     return college_id
 
 
-def _student_record(student: Students, college_code: str) -> StudentRead:
-    return StudentRead(
+def _student_record(student: Students, college_code: str) -> Student:
+    return Student(
         id=student.id,
         name=student.name,
         subjects=student.subjects,
@@ -34,7 +34,7 @@ def _get_student_for_write(id: int, db: Session) -> Students:
     return student
 
 
-def add_student(student: StudentCreate, db: Session) -> StudentRead:
+def add_student(student: StudentCreate, db: Session) -> Student:
     college_id = _resolve_college_id(student.college_code, db)
 
     record = Students(
@@ -46,12 +46,12 @@ def add_student(student: StudentCreate, db: Session) -> StudentRead:
     return _student_record(record, student.college_code)
 
 
-def list_students(db: Session) -> list[StudentRead]:
+def list_students(db: Session) -> list[Student]:
     rows = db.execute(_students_with_college_code().order_by(Students.id))
     return [_student_record(student, code) for student, code in rows]
 
 
-def get_student(id: int, db: Session) -> StudentRead:
+def get_student(id: int, db: Session) -> Student:
     row = db.execute(
         _students_with_college_code().where(Students.id == id)
     ).one_or_none()
@@ -61,7 +61,7 @@ def get_student(id: int, db: Session) -> StudentRead:
     return _student_record(student, college_code)
 
 
-def update_student(id: int, student: StudentCreate, db: Session) -> StudentRead:
+def update_student(id: int, student: StudentCreate, db: Session) -> Student:
     record = _get_student_for_write(id, db)
     college_id = _resolve_college_id(student.college_code, db)
     record.name = student.name

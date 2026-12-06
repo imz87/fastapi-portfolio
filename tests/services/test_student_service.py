@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from models import Colleges, Students
-from schemas.students import StudentCreate, StudentRead
+from schemas.students import Student, StudentCreate
 from services import students as student_service
 from services.exceptions import RecordNotFoundError, UnknownCollegeCodeError
 
@@ -41,7 +41,7 @@ def test_list_students_returns_empty_list_when_none_exist(db_session: Session):
 
 def test_list_students_includes_college_codes(db_session: Session, student: Students):
     assert student_service.list_students(db_session) == [
-        StudentRead(id=student.id, name="Ada", subjects=["Math"], college_code="ENG")
+        Student(id=student.id, name="Ada", subjects=["Math"], college_code="ENG")
     ]
 
 
@@ -50,7 +50,7 @@ def test_get_student_returns_record_with_college_code(
 ):
     record = student_service.get_student(student.id, db_session)
 
-    assert record == StudentRead(
+    assert record == Student(
         id=student.id, name="Ada", subjects=["Math"], college_code="ENG"
     )
 
