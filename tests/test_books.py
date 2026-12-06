@@ -51,4 +51,6 @@ def test_add_new_rejects_duplicate_book(
     response = client.post("/add_new", json=duplicate)
 
     assert response.status_code == 409
-    assert response.json() == {"detail": "A book with this ID or title already exists."}
+    assert response.json() == {
+        "detail": "A record with the same unique value already exists."
+    }
