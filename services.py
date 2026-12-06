@@ -2,9 +2,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from db import insert
-from models import Books, Colleges, Students
+from models import Colleges, Students
 from schemas import (
-    Book,
     College,
     CollegeCreate,
     CollegeOption,
@@ -15,12 +14,6 @@ from schemas import (
 
 class UnknownCollegeCodeError(Exception):
     """No college matches the submitted code."""
-
-
-def add_book(b1: Book, db: Session) -> Book:
-    book = Books(id=b1.id, title=b1.title, author=b1.author, publisher=b1.publisher)
-    insert(db, book)
-    return Book.model_validate(book)
 
 
 def add_student(student: StudentCreate, db: Session) -> StudentRecord:

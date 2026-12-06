@@ -47,12 +47,3 @@ class CollegeCreate(CollegeOption):
 
 class College(CollegeOption):
     id: int
-
-
-class Book(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
-    id: int
-    title: str
-    author: str
-    publisher: str

@@ -16,8 +16,8 @@ APP_ENV=development python -m uvicorn main:app --reload
 ```
 
 Open <http://127.0.0.1:8000/docs> for the interactive API docs.
-On startup, the app creates the `book`, `student`, and `college` tables in
-the local `bookstore.db` file if they are missing.
+On startup, the app creates the `student` and `college` tables in the local
+`bookstore.db` file if they are missing.
 
 `APP_ENV=development` enables SQL statement logging. Bound parameter values
 are hidden. Uvicorn access logs use the same timestamped format as app logs.
@@ -46,10 +46,14 @@ the database.
 
 If you already have a `bookstore.db` from before college codes, stop the server
 and run `python -m migrate_college_codes` once before restarting. The command
-preserves books and upgrades empty legacy college and student tables. If a
-legacy table already has records that need codes or college assignments, the
-command stops without modifying the database; those values need to be backfilled
-explicitly. A fresh database does not need this step.
+upgrades empty legacy college and student tables. If a legacy table already has
+records that need codes or college assignments, the command stops without
+modifying the database; those values need to be backfilled explicitly. A fresh
+database does not need this step.
+
+If an older local database still contains the retired `book` table, run
+`DROP TABLE IF EXISTS book;` against that SQLite file to remove the table and
+its data. The app does not drop tables on startup.
 
 ## API errors
 

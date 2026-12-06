@@ -28,7 +28,22 @@ def test_add_new_college_rejects_duplicate_code(client: TestClient):
 
     assert response.status_code == 409
     assert response.headers["content-type"] == "application/problem+json"
-    assert response.json()["type"] == "/problems/duplicate-record"
+    assert response.json() == {
+        "type": "/problems/duplicate-record",
+        "title": "Duplicate record",
+        "status": 409,
+        "detail": "A record with the same unique value already exists.",
+    }
+
+
+def test_openapi_documents_duplicate_college_as_problem_details(client: TestClient):
+    response = client.get("/openapi.json")
+
+    assert response.status_code == 200
+    conflict = response.json()["paths"]["/colleges/add_new"]["post"]["responses"]["409"]
+    assert set(conflict["content"]) == {"application/problem+json"}
+    schema = conflict["content"]["application/problem+json"]["schema"]
+    assert set(schema["required"]) == {"type", "title", "status", "detail"}
 
 
 def test_list_colleges_returns_names_and_codes(client: TestClient):
