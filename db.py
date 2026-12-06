@@ -14,7 +14,11 @@ def _enable_foreign_keys(connection: sqlite3.Connection, _connection_record: obj
 
 
 def create_sqlite_engine(database_url: str) -> Engine:
-    engine = create_engine(database_url, connect_args={"check_same_thread": False})
+    engine = create_engine(
+        database_url,
+        connect_args={"check_same_thread": False},
+        hide_parameters=True,
+    )
     event.listen(engine, "connect", _enable_foreign_keys)
     return engine
 

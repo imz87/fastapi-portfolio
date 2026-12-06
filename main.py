@@ -1,4 +1,3 @@
-import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -8,13 +7,10 @@ from fastapi.middleware.cors import CORSMiddleware
 import db
 import models
 from exception_handlers import register_exception_handlers
-from routers import books, colleges, greetings, invoices, students
+from logging_config import configure_logging
+from routers import books, colleges, greetings, students
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s][%(name)s] %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S %z",
-)
+configure_logging()
 
 
 @asynccontextmanager
@@ -43,6 +39,5 @@ app.add_middleware(
 
 app.include_router(greetings.router)
 app.include_router(students.router)
-app.include_router(invoices.router)
 app.include_router(books.router)
 app.include_router(colleges.router)
