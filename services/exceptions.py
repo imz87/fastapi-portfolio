@@ -79,3 +79,14 @@ async def handle_record_not_found(
             detail="The requested record does not exist.",
         )
     )
+
+
+async def handle_unexpected_error(_request: Request, _exc: Exception) -> JSONResponse:
+    return _problem_response(
+        ProblemDetails(
+            type="/problems/internal-server-error",
+            title="Internal Server Error",
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred.",
+        )
+    )

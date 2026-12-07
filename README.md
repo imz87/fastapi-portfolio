@@ -104,6 +104,10 @@ Expected API errors use
 `409 Conflict` with type `/problems/foreign-key-conflict`. FastAPI's default
 validation errors are unchanged.
 
+Unexpected request failures return a generic `500` Problem Details response
+with type `/problems/internal-server-error`. Exception details stay on the
+server.
+
 ## Run the tests
 
 From this directory, with the virtual environment active:

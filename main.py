@@ -15,6 +15,7 @@ from services.exceptions import (
     handle_duplicate_error,
     handle_foreign_key_error,
     handle_record_not_found,
+    handle_unexpected_error,
     handle_unknown_college_id,
 )
 
@@ -37,6 +38,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(db.ForeignKeyError, handle_foreign_key_error)
     app.add_exception_handler(UnknownCollegeIdError, handle_unknown_college_id)
     app.add_exception_handler(RecordNotFoundError, handle_record_not_found)
+    app.add_exception_handler(Exception, handle_unexpected_error)
 
 
 app = FastAPI(lifespan=lifespan)
