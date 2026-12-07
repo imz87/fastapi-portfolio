@@ -16,7 +16,7 @@ StudentId = Annotated[int, Path(gt=0)]
 
 STUDENT_WRITE_RESPONSES = {
     409: {
-        "description": "The selected college is no longer available",
+        "description": "Duplicate student name or unavailable college",
         "content": PROBLEM_DETAILS_CONTENT,
     },
     422: {

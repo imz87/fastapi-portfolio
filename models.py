@@ -1,10 +1,12 @@
-from sqlalchemy import JSON, Column, ForeignKey, Integer, String
+from sqlalchemy import JSON, Column, ForeignKey, Index, Integer, String
 
 from db import Base
 
 
 class Students(Base):
     __tablename__ = "student"
+    __table_args__ = (Index("ix_student_name", "name", unique=True),)
+
     id = Column(Integer, primary_key=True)
     name = Column(String(10), nullable=False)
     subjects = Column(JSON, nullable=False)

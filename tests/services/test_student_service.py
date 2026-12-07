@@ -1,6 +1,7 @@
 import pytest
 from sqlalchemy.orm import Session
 
+from db import DuplicateError
 from models import Colleges, Students
 from schemas.students import Student, StudentCreate
 from services import students as student_service
@@ -32,6 +33,19 @@ def test_add_links_college_by_id(db_session: Session, college: Colleges):
 def test_add_rejects_unknown_college_id(db_session: Session):
     with pytest.raises(UnknownCollegeIdError):
         student_service.add(StudentCreate(name="Ada", college_id=1), db_session)
+
+
+def test_add_rejects_duplicate_name_across_colleges(
+    db_session: Session, student: Students
+):
+    other_college = Colleges(name="Science")
+    db_session.add(other_college)
+    db_session.commit()
+
+    with pytest.raises(DuplicateError):
+        student_service.add(
+            StudentCreate(name=student.name, college_id=other_college.id), db_session
+        )
 
 
 def test_list_all_returns_empty_list_when_none_exist(db_session: Session):
@@ -77,6 +91,23 @@ def test_update_persists_changes(db_session: Session, student: Students):
     assert saved.subjects == ["Biology"]
     assert saved.college_id == next_college.id
     assert record.college_id == next_college.id
+
+
+def test_update_rejects_duplicate_name_without_changing_record(
+    db_session: Session, student: Students
+):
+    other_student = Students(name="Ben", subjects=[], college_id=student.college_id)
+    db_session.add(other_student)
+    db_session.commit()
+
+    with pytest.raises(DuplicateError):
+        student_service.update(
+            student.id,
+            StudentCreate(name=other_student.name, college_id=student.college_id),
+            db_session,
+        )
+
+    assert student.name == "Ada"
 
 
 def test_update_rejects_unknown_id(db_session: Session, college: Colleges):

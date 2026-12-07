@@ -65,7 +65,9 @@ Both create endpoints return a generated `id`. College responses include
 `id` and `name`.
 IDs in URLs must be positive integers. Student and college names and
 individual subject entries are trimmed and cannot be blank. Student names have
-a 10-character limit; an empty subjects list is allowed.
+a 10-character limit and must be unique across all colleges (case-sensitive).
+Creating or updating a student with a name already in use returns `409`.
+An empty subjects list is allowed.
 
 Student updates use the same body as creation. To change a student's college,
 submit the new `college_id`. Student responses include `college_id` as well.
@@ -94,6 +96,15 @@ SQL
 If an older local database still contains the retired `book` table, run
 `DROP TABLE IF EXISTS book;` against that SQLite file to remove the table and
 its data. The app does not drop tables on startup.
+
+For an existing `bookstore.db`, add the unique student-name index once:
+
+```sh
+sqlite3 -bail bookstore.db 'CREATE UNIQUE INDEX IF NOT EXISTS ix_student_name ON student (name);'
+```
+
+If the command fails because names are duplicated, resolve the duplicates before
+retrying. Fresh databases get the index automatically.
 
 ## API errors
 
