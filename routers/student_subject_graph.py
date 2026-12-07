@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 from db import get_db
 from schemas.errors import NOT_FOUND_RESPONSE
 from schemas.student_subject_graph import StudentShortestPath, StudentSubjectGraph
-from schemas.students import StudentName
 from services import student_subject_graph as graph_service
 
 logger = logging.getLogger(__name__)
@@ -22,8 +21,8 @@ def get(db: Annotated[Session, Depends(get_db)]) -> StudentSubjectGraph:
 
 @router.get("/shortest-path", responses={404: NOT_FOUND_RESPONSE})
 def shortest_path(
-    source: Annotated[StudentName, Query(description="Starting student name")],
-    target: Annotated[StudentName, Query(description="Destination student name")],
+    source: Annotated[int, Query(gt=0, description="Starting student ID")],
+    target: Annotated[int, Query(gt=0, description="Destination student ID")],
     db: Annotated[Session, Depends(get_db)],
 ) -> StudentShortestPath:
     logger.info("Find shortest path between students")

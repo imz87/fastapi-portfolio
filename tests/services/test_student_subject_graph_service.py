@@ -47,23 +47,24 @@ def test_build_keeps_student_without_subjects(db_session: Session, college: Coll
 
 
 @pytest.fixture
-def path_students(db_session: Session, college: Colleges) -> None:
-    db_session.add_all(
-        [
-            Students(
-                name="Ada", subjects=["Math", "Programming"], college_id=college.id
-            ),
-            Students(name="Grace", subjects=["Programming"], college_id=college.id),
-            Students(name="Ben", subjects=["Math"], college_id=college.id),
-            Students(name="Frida", subjects=["Painting"], college_id=college.id),
-        ]
-    )
+def path_students(db_session: Session, college: Colleges) -> dict[str, int]:
+    students = [
+        Students(name="Ada", subjects=["Math", "Programming"], college_id=college.id),
+        Students(name="Grace", subjects=["Programming"], college_id=college.id),
+        Students(name="Ben", subjects=["Math"], college_id=college.id),
+        Students(name="Frida", subjects=[], college_id=college.id),
+    ]
+    db_session.add_all(students)
     db_session.commit()
+    return {student.name: student.id for student in students}
 
 
-@pytest.mark.usefixtures("path_students")
-def test_shortest_path_follows_shared_subjects(db_session: Session):
-    result = graph_service.shortest_path("Grace", "Ben", db_session)
+def test_shortest_path_follows_shared_subjects(
+    db_session: Session, path_students: dict[str, int]
+):
+    result = graph_service.shortest_path(
+        path_students["Grace"], path_students["Ben"], db_session
+    )
 
     assert [node.name for node in result.path] == [
         "Grace",
@@ -75,25 +76,30 @@ def test_shortest_path_follows_shared_subjects(db_session: Session):
     assert result.edge_count == 4
 
 
-@pytest.mark.usefixtures("path_students")
 def test_shortest_path_returns_empty_path_for_disconnected_students(
-    db_session: Session,
+    db_session: Session, path_students: dict[str, int]
 ):
-    result = graph_service.shortest_path("Ada", "Frida", db_session)
+    result = graph_service.shortest_path(
+        path_students["Ada"], path_students["Frida"], db_session
+    )
 
     assert result.path == []
     assert result.edge_count is None
 
 
-@pytest.mark.usefixtures("path_students")
-def test_shortest_path_rejects_subject_name_as_student(db_session: Session):
+def test_shortest_path_rejects_unknown_student_id(
+    db_session: Session, path_students: dict[str, int]
+):
+    unknown_id = max(path_students.values()) + 1
     with pytest.raises(RecordNotFoundError):
-        graph_service.shortest_path("Ada", "Math", db_session)
+        graph_service.shortest_path(path_students["Ada"], unknown_id, db_session)
 
 
-@pytest.mark.usefixtures("path_students")
-def test_shortest_path_to_same_student_has_zero_edges(db_session: Session):
-    result = graph_service.shortest_path("Ada", "Ada", db_session)
+def test_shortest_path_to_same_student_has_zero_edges(
+    db_session: Session, path_students: dict[str, int]
+):
+    student_id = path_students["Ada"]
+    result = graph_service.shortest_path(student_id, student_id, db_session)
 
     assert [node.name for node in result.path] == ["Ada"]
     assert result.edge_count == 0

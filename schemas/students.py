@@ -2,14 +2,12 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
-StudentName = Annotated[
-    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10)
-]
-
 
 class StudentCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    name: StudentName
+    name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=10)
+    ]
     subjects: list[
         Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
     ] = Field(default_factory=list)

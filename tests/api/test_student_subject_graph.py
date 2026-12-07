@@ -44,9 +44,9 @@ def test_shortest_path(client: TestClient, session: Session):
     ) as shortest_path:
         response = client.get(
             "/student-subject-graph/shortest-path",
-            params={"source": " Ada ", "target": "Ben"},
+            params={"source": 1, "target": 2},
         )
 
     assert response.status_code == 200
     assert response.json() == result.model_dump()
-    shortest_path.assert_called_once_with("Ada", "Ben", session)
+    shortest_path.assert_called_once_with(1, 2, session)
