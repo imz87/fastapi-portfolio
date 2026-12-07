@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="FastAPI" type="PythonConfigurationType" factoryName="Python">
-    <module name="fastapi-ex1" />
+    <module name="fastapi-portfolio" />
     <envs>
       <env name="APP_ENV" value="development" />
     </envs>

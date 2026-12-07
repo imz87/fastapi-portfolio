@@ -26,11 +26,16 @@ format as app logs.
 
 ### Run from PyCharm
 
-Open `python/fastapi-ex1` as the PyCharm project and select the `.venv`
-Python interpreter in **Settings → Python Interpreter**. Then choose the
-shared **FastAPI** configuration from the run dropdown and click **Run**.
-It runs the same Uvicorn command from the project directory with development
-logging enabled.
+After creating `.venv` and installing the dependencies, open the repository
+root in PyCharm and select the `.venv` interpreter in **Settings → Python
+Interpreter**. The shared **FastAPI** run configuration uses the interpreter
+assigned to the `fastapi-portfolio` PyCharm project module. Select **FastAPI**
+from the run dropdown and click **Run**. No `.idea` files need to be committed.
+
+If you clone into a differently named folder and PyCharm reports that the
+project module is missing, create a local **Python** run configuration. Select
+the `.venv` interpreter, set **Module name** to `uvicorn` and **Parameters** to
+`main:app --reload`, and use the repository root as the working directory.
 
 ## Code layout
 
