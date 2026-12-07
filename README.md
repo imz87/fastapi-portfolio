@@ -116,6 +116,13 @@ Student IDs look like `student:1` and stay the same if a student is renamed.
 Subject IDs look like `subject:Math`; identical subject names share a node, and
 matching is case-sensitive. Students without subjects appear as isolated nodes.
 
+`GET /student-subject-graph/shortest-path?source=Grace&target=Ben` finds a
+shortest path between two students by their unique, case-sensitive names.
+It returns an ordered `path` of student and subject nodes and an `edge_count`.
+With the sample data, the result is Grace → Programming → Ada → Math → Ben
+(4 edges). An unknown student returns `404`. If both students exist but are
+disconnected, the response is `200` with `{"path": [], "edge_count": null}`.
+
 ## API errors
 
 Expected API errors use

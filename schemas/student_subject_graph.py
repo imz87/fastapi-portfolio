@@ -17,3 +17,8 @@ class GraphEdge(BaseModel):
 class StudentSubjectGraph(BaseModel):
     nodes: list[GraphNode]
     edges: list[GraphEdge]
+
+
+class StudentShortestPath(BaseModel):
+    path: list[GraphNode]
+    edge_count: int | None

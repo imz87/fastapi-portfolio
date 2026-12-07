@@ -1,8 +1,14 @@
 import networkx as nx
 from sqlalchemy.orm import Session
 
-from schemas.student_subject_graph import GraphEdge, GraphNode, StudentSubjectGraph
+from schemas.student_subject_graph import (
+    GraphEdge,
+    GraphNode,
+    StudentShortestPath,
+    StudentSubjectGraph,
+)
 from services import students
+from services.exceptions import RecordNotFoundError
 
 
 def build(db: Session) -> nx.Graph:
@@ -31,3 +37,24 @@ def get(db: Session) -> StudentSubjectGraph:
         edges.append(GraphEdge(source=source, target=target))
 
     return StudentSubjectGraph(nodes=nodes, edges=edges)
+
+
+def shortest_path(source: str, target: str, db: Session) -> StudentShortestPath:
+    graph = build(db)
+    student_ids = {}
+    for node_id, attributes in graph.nodes(data=True):
+        if attributes["kind"] == "student":
+            student_ids[attributes["name"]] = node_id
+
+    if source not in student_ids or target not in student_ids:
+        raise RecordNotFoundError
+
+    try:
+        node_ids = nx.shortest_path(graph, student_ids[source], student_ids[target])
+    except nx.NetworkXNoPath:
+        return StudentShortestPath(path=[], edge_count=None)
+
+    path = []
+    for node_id in node_ids:
+        path.append(GraphNode(id=node_id, **graph.nodes[node_id]))
+    return StudentShortestPath(path=path, edge_count=len(path) - 1)
