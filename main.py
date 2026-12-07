@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 import db
 import models
 from infra.logging_config import configure_logging
-from routers import colleges, students
+from routers import colleges, student_subject_graph, students
 from services.exceptions import (
     RecordNotFoundError,
     UnknownCollegeIdError,
@@ -61,3 +61,4 @@ app.add_middleware(
 
 app.include_router(students.router)
 app.include_router(colleges.router)
+app.include_router(student_subject_graph.router)

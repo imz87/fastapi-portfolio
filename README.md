@@ -106,6 +106,16 @@ sqlite3 -bail bookstore.db 'CREATE UNIQUE INDEX IF NOT EXISTS ix_student_name ON
 If the command fails because names are duplicated, resolve the duplicates before
 retrying. Fresh databases get the index automatically.
 
+## Student–subject graph
+
+`GET /student-subject-graph` returns JSON with `nodes` (`id`, `name`, `kind`)
+and `edges` (`source`, `target`). The edges are undirected and link students to
+subjects from their existing JSON lists. Colleges are not graph nodes.
+
+Student IDs look like `student:1` and stay the same if a student is renamed.
+Subject IDs look like `subject:Math`; identical subject names share a node, and
+matching is case-sensitive. Students without subjects appear as isolated nodes.
+
 ## API errors
 
 Expected API errors use
