@@ -1,3 +1,4 @@
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -18,12 +19,17 @@ from services.exceptions import (
 )
 
 configure_logging()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     models.Base.metadata.create_all(bind=db.engine)
-    yield
+    logger.info("Server started")
+    try:
+        yield
+    finally:
+        logger.info("server Shutdown")
 
 
 def register_exception_handlers(app: FastAPI) -> None:
